@@ -1,0 +1,55 @@
+# Dev environment: hot-reload API + Vite web via Bun containers
+services:
+  api:
+    image: oven/bun:1.1.33
+    working_dir: /app
+    command: sh -c "bun install && bun run --filter @tusk2/api dev"
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: "3001"
+      DATABASE_PATH: /data/tusk2.sqlite
+      BLOB_PATH: /data/blobs
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-me-access-secret-min-32-chars!!}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-me-refresh-secret-min-32-chars!}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:5173}
+      ACCESS_TTL_SEC: ${ACCESS_TTL_SEC:-900}
+      REFRESH_TTL_SEC: ${REFRESH_TTL_SEC:-2592000}
+    volumes:
+      - ./:/app
+      - tusk2-dev-sqlite:/data
+      - tusk2-dev-blobs:/data/blobs
+      - tusk2-dev-node-modules:/app/node_modules
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  web:
+    image: oven/bun:1.1.33
+    working_dir: /app
+    command: sh -c "bun install && bun run --filter @tusk2/web dev -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:3001}
+    volumes:
+      - ./:/app
+      - tusk2-dev-node-modules:/app/node_modules
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  tusk2-dev-sqlite:
+  tusk2-dev-blobs:
+  tusk2-dev-node-modules:

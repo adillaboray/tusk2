@@ -1,0 +1,89 @@
+import * as Automerge from "@automerge/automerge";
+import type { TaskProjection } from "@tusk2/shared";
+import { db } from "./db";
+import {
+  deleteTaskProjection,
+  upsertCategoryProjection,
+  upsertTagProjection,
+  upsertTaskProjection,
+} from "./projections";
+
+type DocShape = {
+  tasks: Record<
+    string,
+    {
+      title: string;
+      description: string;
+      status: "todo" | "doing" | "done";
+      progress: number | null;
+      categoryId: string | null;
+      tagIds: string[];
+      attachments: TaskProjection["attachments"];
+      createdAt: string;
+      updatedAt: string;
+      deleted?: boolean;
+    }
+  >;
+  tags: Record<string, { name: string; color?: string; deleted?: boolean }>;
+  categories: Record<string, { name: string; deleted?: boolean }>;
+};
+
+function emptyDoc(): Automerge.Doc<DocShape> {
+  return Automerge.from<DocShape>({ tasks: {}, tags: {}, categories: {} });
+}
+
+export function loadUserDoc(userId: string): Automerge.Doc<DocShape> {
+  const row = db.prepare("SELECT doc_bytes FROM sync_docs WHERE user_id = ?").get(userId) as
+    | { doc_bytes: Uint8Array | Buffer }
+    | null;
+  if (!row) return emptyDoc();
+  const bytes = row.doc_bytes instanceof Uint8Array ? row.doc_bytes : new Uint8Array(row.doc_bytes);
+  return Automerge.load<DocShape>(bytes);
+}
+
+export function saveUserDoc(userId: string, doc: Automerge.Doc<DocShape>) {
+  const bytes = Automerge.save(doc);
+  db.prepare(
+    `INSERT INTO sync_docs (user_id, doc_bytes, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET doc_bytes = excluded.doc_bytes, updated_at = excluded.updated_at`,
+  ).run(userId, bytes, new Date().toISOString());
+  projectDoc(userId, doc);
+}
+
+export function projectDoc(userId: string, doc: Automerge.Doc<DocShape>) {
+  for (const [id, tag] of Object.entries(doc.tags ?? {})) {
+    if (tag.deleted) continue;
+    upsertTagProjection(userId, id, tag.name, tag.color);
+  }
+  for (const [id, cat] of Object.entries(doc.categories ?? {})) {
+    if (cat.deleted) continue;
+    upsertCategoryProjection(userId, id, cat.name);
+  }
+  for (const [id, task] of Object.entries(doc.tasks ?? {})) {
+    if (task.deleted) {
+      deleteTaskProjection(userId, id);
+      continue;
+    }
+    upsertTaskProjection(userId, {
+      id,
+      title: task.title,
+      description: task.description ?? "",
+      status: task.status,
+      progress: task.progress ?? null,
+      categoryId: task.categoryId ?? null,
+      tagIds: [...(task.tagIds ?? [])],
+      attachments: [...(task.attachments ?? [])],
+      createdAt: task.createdAt,
+      updatedAt: task.updatedAt,
+    });
+  }
+}
+
+/** Apply a full Automerge document binary from the client (MVP merge). */
+export function mergeClientDoc(userId: string, clientBytes: Uint8Array): Uint8Array {
+  const serverDoc = loadUserDoc(userId);
+  const clientDoc = Automerge.load<DocShape>(clientBytes);
+  const merged = Automerge.merge(serverDoc, clientDoc);
+  saveUserDoc(userId, merged);
+  return Automerge.save(merged);
+}

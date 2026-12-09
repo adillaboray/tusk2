@@ -1,0 +1,59 @@
+---
+name: tusk2-docker-ops
+description: Guides Tusk2 Docker Compose setup for API, web, SQLite and blob volumes, healthchecks, env secrets, and JSON log collection across environments. Use when editing compose files, Dockerfiles, env samples, health endpoints, or deployment docs.
+---
+
+# Tusk2 Docker Ops
+
+## Compose expectations
+
+| Service | Role |
+|---------|------|
+| `api` | Bun API; mounts SQLite + blobs |
+| `web` | Static SPA (nginx) or dev frontend profile |
+
+Volumes: `tusk2-sqlite`, `tusk2-blobs`  
+Health: `GET /health` on API  
+Logs: pino JSON to stdout (Compose captures)
+
+## Required env
+
+- `DATABASE_PATH`
+- `BLOB_PATH`
+- `JWT_ACCESS_SECRET`
+- `JWT_REFRESH_SECRET`
+- `LOG_LEVEL`
+- `WEB_ORIGIN` (CORS)
+
+Never commit real secrets; ship `.env.example` only.
+
+## Rules
+
+- Same Compose shape for dev/stage/prod; differ by profiles/images/env
+- SQLite WAL; one API writer
+- Backup volume before migrations
+- Do not expose SQLite port publicly
+- Web container serves static assets only — no server secrets in FE image
+
+## Dev compose
+
+```bash
+docker compose -f docker-compose.dev.yml up -d
+./scripts/smoke-compose.sh
+```
+
+Web `:5173` · API `:3001` · volumes for SQLite/blobs + shared `node_modules`.
+
+## Prod-like
+
+```bash
+docker compose up -d --build
+# WEB_URL=http://localhost:8080 ./scripts/smoke-compose.sh
+```
+
+## Smoke
+
+```bash
+curl -sf http://localhost:3001/health
+docker compose -f docker-compose.dev.yml logs -f api
+```
