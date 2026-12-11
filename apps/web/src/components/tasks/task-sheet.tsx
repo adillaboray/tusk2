@@ -176,13 +176,17 @@ export function TaskSheet({
     if (!file) return;
     setAttaching(true);
     try {
-      const { meta, objectUrl } = await prepareAttachment(file, attachments.length);
+      const { meta, objectUrl, uploaded } = await prepareAttachment(file, attachments.length);
       setAttachments((prev) => {
         if (prev.some((a) => a.hash === meta.hash)) return prev;
         return [...prev, meta];
       });
       setPreviewUrls((prev) => ({ ...prev, [meta.hash]: objectUrl }));
-      toast.success("Image attached");
+      toast.success(
+        uploaded
+          ? "Image attached and saved to server"
+          : "Image attached (will upload on next sync)",
+      );
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Attach failed");
     } finally {

@@ -43,12 +43,27 @@ export async function upsertLocalTag(id: string, name: string, color?: string) {
   await set(TAGS_KEY, tags);
 }
 
+export async function deleteLocalTag(id: string) {
+  const tags = ((await get<Record<string, TagRow>>(TAGS_KEY)) ?? {}) as Record<string, TagRow>;
+  delete tags[id];
+  await set(TAGS_KEY, tags);
+}
+
 export async function upsertLocalCategory(id: string, name: string) {
   const cats = ((await get<Record<string, CategoryRow>>(CATEGORIES_KEY)) ?? {}) as Record<
     string,
     CategoryRow
   >;
   cats[id] = { id, name };
+  await set(CATEGORIES_KEY, cats);
+}
+
+export async function deleteLocalCategory(id: string) {
+  const cats = ((await get<Record<string, CategoryRow>>(CATEGORIES_KEY)) ?? {}) as Record<
+    string,
+    CategoryRow
+  >;
+  delete cats[id];
   await set(CATEGORIES_KEY, cats);
 }
 

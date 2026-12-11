@@ -18,8 +18,8 @@ services:
       REFRESH_TTL_SEC: ${REFRESH_TTL_SEC:-2592000}
     volumes:
       - ./:/app
-      - tusk2-dev-sqlite:/data
-      - tusk2-dev-blobs:/data/blobs
+      # Bind host SQLite/blobs so the editor file is the same DB Compose uses
+      - ./apps/api/data:/data
       - tusk2-dev-node-modules:/app/node_modules
     healthcheck:
       test:
@@ -50,6 +50,4 @@ services:
         condition: service_healthy
 
 volumes:
-  tusk2-dev-sqlite:
-  tusk2-dev-blobs:
   tusk2-dev-node-modules:

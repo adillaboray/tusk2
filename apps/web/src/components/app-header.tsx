@@ -25,6 +25,8 @@ function navClass(active: boolean) {
 export function AppHeader({ user }: AppHeaderProps) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const showWorkspaceChrome = pathname === "/" || pathname === "/organize";
+  /** New task is Tasks-primary; hide on Organize so the screen job stays labels. */
+  const showNewTask = pathname === "/";
   const tasksActive = pathname === "/";
   const organizeActive = pathname === "/organize";
 
@@ -56,7 +58,7 @@ export function AppHeader({ user }: AppHeaderProps) {
         </div>
 
         <div className="flex min-w-0 items-center gap-2">
-          {showWorkspaceChrome ? (
+          {showNewTask ? (
             <>
               <Tooltip>
                 <TooltipTrigger

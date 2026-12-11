@@ -30,7 +30,9 @@ app.use(
   "*",
   cors({
     origin: env.WEB_ORIGIN,
-    allowHeaders: ["Content-Type", "Authorization", "x-request-id"],
+    // Browser PUT /blobs/:hash sends x-file-name; omitting it fails CORS preflight
+    // so attachment meta syncs but blobs table/files stay empty.
+    allowHeaders: ["Content-Type", "Authorization", "x-request-id", "x-file-name"],
     allowMethods: ["GET", "POST", "PUT", "OPTIONS"],
     credentials: true,
   }),
@@ -149,7 +151,14 @@ app.put("/blobs/:hash", async (c) => {
 
   const path = join(env.BLOB_PATH, hash);
   writeFileSync(path, body);
-  const name = c.req.header("x-file-name") ?? "image";
+  const rawName = c.req.header("x-file-name") ?? "image";
+  let name = rawName;
+  try {
+    name = decodeURIComponent(rawName);
+  } catch {
+    // keep raw header value
+  }
+  name = name.slice(0, 255) || "image";
   db.prepare(
     `INSERT INTO blobs (hash, user_id, mime, size, name, created_at)
      VALUES (?, ?, ?, ?, ?, ?)

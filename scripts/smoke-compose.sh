@@ -48,4 +48,32 @@ pass "unauth tasks.list rejected"
 code=$(curl -s -o /dev/null -w "%{http_code}" "$WEB_URL/")
 [[ "$code" == "200" ]] && pass "GET web /" || fail "GET web / ($code)"
 
+# Minimal 1x1 PNG — verifies PUT /blobs inserts row + file (CORS header path used by SPA)
+PNG_B64="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+PNG_FILE=$(mktemp /tmp/tusk2-smoke-XXXXXX.png)
+echo "$PNG_B64" | base64 -d > "$PNG_FILE"
+HASH=$(PNG_FILE="$PNG_FILE" bun -e 'const b=await Bun.file(process.env.PNG_FILE).arrayBuffer(); const d=new Bun.CryptoHasher("sha256"); d.update(b); process.stdout.write(d.digest("hex"));')
+[[ -n "$HASH" ]] || fail "could not hash smoke PNG"
+code=$(curl -s -o /tmp/tusk2-blob-put.json -w "%{http_code}" \
+  -X PUT "$API_URL/blobs/$HASH" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: image/png" \
+  -H "x-file-name: smoke%20pixel.png" \
+  --data-binary @"$PNG_FILE")
+rm -f "$PNG_FILE"
+[[ "$code" == "200" ]] && grep -q '"ok":true' /tmp/tusk2-blob-put.json && pass "PUT /blobs/:hash" || fail "PUT /blobs/:hash ($code) $(cat /tmp/tusk2-blob-put.json)"
+
+code=$(curl -s -o /tmp/tusk2-blob-get.png -w "%{http_code}" \
+  "$API_URL/blobs/$HASH" \
+  -H "Authorization: Bearer $TOKEN")
+[[ "$code" == "200" ]] && pass "GET /blobs/:hash" || fail "GET /blobs/:hash ($code)"
+
+# CORS preflight must allow x-file-name or SPA uploads never insert into blobs
+ACAH=$(curl -si -X OPTIONS "$API_URL/blobs/$HASH" \
+  -H "Origin: ${WEB_URL}" \
+  -H "Access-Control-Request-Method: PUT" \
+  -H "Access-Control-Request-Headers: authorization,content-type,x-file-name" \
+  | tr -d '\r' | awk -F': ' 'tolower($1)=="access-control-allow-headers"{print tolower($2)}')
+echo "$ACAH" | grep -q 'x-file-name' && pass "CORS allows x-file-name" || fail "CORS missing x-file-name (got: $ACAH)"
+
 echo "ALL SMOKE CHECKS PASSED"

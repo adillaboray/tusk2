@@ -72,7 +72,13 @@ export function projectDoc(userId: string, doc: Automerge.Doc<DocShape>) {
       progress: task.progress ?? null,
       categoryId: task.categoryId ?? null,
       tagIds: [...(task.tagIds ?? [])],
-      attachments: [...(task.attachments ?? [])],
+      // Plain objects — Automerge proxies can break JSON/output validation.
+      attachments: [...(task.attachments ?? [])].map((a) => ({
+        hash: a.hash,
+        name: a.name,
+        mime: a.mime,
+        size: a.size,
+      })),
       createdAt: task.createdAt,
       updatedAt: task.updatedAt,
     });
@@ -81,8 +87,20 @@ export function projectDoc(userId: string, doc: Automerge.Doc<DocShape>) {
 
 /** Apply a full Automerge document binary from the client (MVP merge). */
 export function mergeClientDoc(userId: string, clientBytes: Uint8Array): Uint8Array {
-  const serverDoc = loadUserDoc(userId);
   const clientDoc = Automerge.load<DocShape>(clientBytes);
+  const row = db.prepare("SELECT doc_bytes FROM sync_docs WHERE user_id = ?").get(userId) as
+    | { doc_bytes: Uint8Array | Buffer }
+    | null;
+
+  // First sync: adopt the client doc. Merging with a fresh Automerge.from() empty
+  // doc is unreliable (~50% drops all client tasks — independent histories).
+  if (!row) {
+    saveUserDoc(userId, clientDoc);
+    return Automerge.save(clientDoc);
+  }
+
+  const bytes = row.doc_bytes instanceof Uint8Array ? row.doc_bytes : new Uint8Array(row.doc_bytes);
+  const serverDoc = Automerge.load<DocShape>(bytes);
   const merged = Automerge.merge(serverDoc, clientDoc);
   saveUserDoc(userId, merged);
   return Automerge.save(merged);

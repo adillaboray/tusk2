@@ -120,9 +120,13 @@ export async function uploadBlob(hash: string, file: File) {
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": file.type,
-      "x-file-name": file.name,
+      // ASCII-safe for CORS/header parsers; API falls back to "image" if missing
+      "x-file-name": encodeURIComponent(file.name.slice(0, 200) || "image"),
     },
     body: file,
   });
-  if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(`Upload failed: ${res.status}${detail ? ` ${detail}` : ""}`);
+  }
 }

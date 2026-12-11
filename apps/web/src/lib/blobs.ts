@@ -53,7 +53,7 @@ export function validateImageFile(file: File): string | null {
 export async function prepareAttachment(
   file: File,
   existingCount: number,
-): Promise<{ meta: AttachmentMeta; objectUrl: string }> {
+): Promise<{ meta: AttachmentMeta; objectUrl: string; uploaded: boolean }> {
   if (existingCount >= MAX_ATTACHMENTS_PER_TASK) {
     throw new Error(`At most ${MAX_ATTACHMENTS_PER_TASK} images per task`);
   }
@@ -84,17 +84,21 @@ export async function prepareAttachment(
   await set(PENDING_BLOBS_KEY, pending);
 
   // Best-effort immediate upload when online + signed in.
+  // Bytes stay in the pending queue until the server confirms (INSERT into blobs + file).
+  let uploaded = false;
   if (navigator.onLine) {
     try {
       await uploadBlob(hash, file);
       delete pending[hash];
       await set(PENDING_BLOBS_KEY, pending);
-    } catch {
-      // Keep pending for flushPendingBlobUploads
+      uploaded = true;
+    } catch (err) {
+      // Keep pending for flushPendingBlobUploads on syncNow
+      console.warn("blob upload deferred to sync", hash, err);
     }
   }
 
-  return { meta, objectUrl: URL.createObjectURL(file) };
+  return { meta, objectUrl: URL.createObjectURL(file), uploaded };
 }
 
 export async function flushPendingBlobUploads(): Promise<number> {
@@ -109,7 +113,8 @@ export async function flushPendingBlobUploads(): Promise<number> {
   for (const blob of Object.values(pending)) {
     try {
       const bytes = base64ToBytes(blob.dataBase64);
-      const file = new File([bytes.buffer as ArrayBuffer], blob.name, { type: blob.mime });
+      // Pass Uint8Array directly — using .buffer can include unrelated bytes and break hash checks.
+      const file = new File([bytes], blob.name, { type: blob.mime });
       await uploadBlob(blob.hash, file);
       delete pending[blob.hash];
       uploaded += 1;
@@ -144,7 +149,7 @@ export async function fetchBlobObjectUrl(hash: string): Promise<string | null> {
     const local = pending[hash];
     if (!local) return null;
     const bytes = base64ToBytes(local.dataBase64);
-    return URL.createObjectURL(new Blob([bytes.buffer as ArrayBuffer], { type: local.mime }));
+    return URL.createObjectURL(new Blob([bytes], { type: local.mime }));
   }
 
   const res = await fetch(`${getApiUrl()}/blobs/${hash}`, {
@@ -158,7 +163,7 @@ export async function fetchBlobObjectUrl(hash: string): Promise<string | null> {
     const local = pending[hash];
     if (!local) return null;
     const bytes = base64ToBytes(local.dataBase64);
-    return URL.createObjectURL(new Blob([bytes.buffer as ArrayBuffer], { type: local.mime }));
+    return URL.createObjectURL(new Blob([bytes], { type: local.mime }));
   }
   const blob = await res.blob();
   return URL.createObjectURL(blob);

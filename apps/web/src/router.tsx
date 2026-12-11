@@ -5,6 +5,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { AppFooter } from "./components/app-footer";
 import { AppHeader } from "./components/app-header";
 import { TaskCreateHost } from "./components/tasks/task-create-host";
 import { AuthPage } from "./pages/auth";
@@ -26,9 +27,10 @@ function RootLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <AppHeader user={user} />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-8">
         <Outlet />
       </main>
+      <AppFooter />
       <TaskCreateHost />
     </div>
   );
