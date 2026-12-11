@@ -85,6 +85,7 @@ flowchart TB
 - Reject sync if device revoked or JWT `did` mismatch
 - Limit message size / rate per device to reduce DoS (size limit exists; **rate limits** → Phase B)
 - Do not accept client-asserted `userId` in sync body
+- First sync adopts client Automerge doc for that `user_id`; later syncs merge shared history only
 
 ## 6. Attachment security
 
@@ -92,8 +93,10 @@ flowchart TB
 - Reject SVG, HTML, PDF in MVP
 - Max 5MB/file, 10/task
 - Store outside web root on volume; serve via authenticated handler
-- Filename from client is display-only; disk key = content hash
-- Optional: strip EXIF in phase-2
+- Filename from client is display-only (`x-file-name`, URI-encoded); disk key = content hash
+- CORS for `PUT /blobs/:hash` must allow `Authorization`, `Content-Type`, `x-file-name` (otherwise SPA meta syncs without bytes)
+- Hash mismatch / magic-byte fail → 400; UPSERT into `blobs` scoped by `user_id`
+- Optional Phase D: client WebP convert (often strips EXIF via canvas encode) + explicit EXIF policy; orphan blob GC deferred (Phase C)
 
 ## 7. Service worker & PWA
 
@@ -114,6 +117,7 @@ flowchart TB
 | Control | MVP status |
 |---------|------------|
 | CORS explicit web origin allowlist | Implemented |
+| CORS `allowHeaders` includes `x-file-name` (SPA blob PUT) | **Implemented** (2026-12-11; smoke asserts) |
 | `/health` unauthenticated, no secrets | Implemented |
 | Security headers (CSP, `X-Content-Type-Options`, Referrer-Policy, frame ancestors) | **Pending** — NEXT_PLAN Phase B (nginx + API) |
 | Rate limits: auth + sync + blob upload | **Pending** — NEXT_PLAN Phase B |
@@ -129,6 +133,8 @@ pino redact paths configured on API.
 - [x] Unauth `sync` / `blobs` / `tasks.list` → 401 *(smoke)*
 - [ ] User A token cannot read User B projection/blob (even in single-tenant tests with two accounts) — automate NEXT_PLAN Phase B
 - [x] Upload `.svg` / oversized file → 400 *(API + client validation)*
+- [x] Authed `PUT /blobs/:hash` inserts `blobs` row + file; `GET` returns bytes *(smoke + verify-task-images)*
+- [x] CORS preflight for blob PUT allows `authorization,content-type,x-file-name` *(smoke)*
 - [ ] Password change invalidates old refresh — procedure not shipped (logoutAll covers bulk revoke)
 - [ ] SW cache storage has no `/trpc` JSON after browsing authenticated pages — verify via [PWA_QA.md](../planning/PWA_QA.md)
 - [x] Sample logs contain no task titles or tokens *(redact paths set; spot-check recommended)*
@@ -144,4 +150,5 @@ Also deferred:
 - Org SSO
 - Topology C ACL
 - Malware scanning service for blobs
-- EXIF strip on images
+- EXIF strip on images (overlaps Phase D client WebP worker — canvas encode usually drops EXIF)
+- Blob GC when tasks deleted / attachments detached (MVP leaves orphan content-addressed files)

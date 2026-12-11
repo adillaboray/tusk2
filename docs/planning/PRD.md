@@ -53,7 +53,7 @@ One account = one user. Devices are endpoints of that user, not separate tenants
 ### Tasks
 
 - As a user, I can create/edit/delete a task with title, description, status (`todo` | `doing` | `done`), and optional progress 0–100. *(shipped)*
-- As a user, I can assign multiple tags and one category. *(shipped — Organize create; task Sheet can inline-create tag/category while editing; no tag/category delete UI in MVP)*
+- As a user, I can assign multiple tags and one category. *(shipped — Organize library list/create/rename/soft-delete; task Sheet inline-create while editing)*
 - As a user, I can attach up to 10 images (jpeg/png/webp, ≤5MB each) and see them when viewing a task. *(shipped — dialog attach/preview; IndexedDB pending queue; flush on sync)*
 - As a user, changes work offline and sync when online without manual conflict UI for field merges (CRDT). *(shipped MVP HTTP `sync.pushPull`)*
 
@@ -67,7 +67,8 @@ One account = one user. Devices are endpoints of that user, not separate tenants
 
 ### PWA / offline
 
-- As a user, the app installs/works as a PWA shell offline. *(configured; browser QA log pending — [PWA_QA.md](./PWA_QA.md))*
+- As a user, the app works offline after first load (local-first). *(Scenario A — [PWA_QA.md](./PWA_QA.md); install/shortcut/standalone → NEXT_PLAN Phase D)*
+- As a user, reloading offline still mounts the shell when SW is active. *(Scenario B optional — [PWA_QA.md](./PWA_QA.md))*
 - As a user, local edits are durable in the browser store until sync succeeds. *(shipped)*
 - As a user, I see sync status (synced / pending / error) without blocking local edits. *(shipped — SyncChip; boot + online + Sync now)*
 
@@ -81,13 +82,13 @@ One account = one user. Devices are endpoints of that user, not separate tenants
 | ID | Requirement | Impl note |
 |----|-------------|-----------|
 | F1 | Task CRUD with fields: id, title, description, status, progress?, tagIds[], categoryId?, attachmentMeta[], timestamps | Done |
-| F2 | Tag and category CRUD (user-scoped) | Create/assign done; delete/edit UI → NEXT_PLAN Phase D |
-| F3 | Image upload/download via authenticated blob API; CRDT stores metadata only | API + UI done (pending queue + flush) |
-| F4 | Automerge documents for mergeable task/tag/category state | Done |
+| F2 | Tag and category CRUD (user-scoped) | Done — Organize list + rename + soft-delete; Sheet inline create; assign/filter |
+| F3 | Image upload/download via authenticated blob API; CRDT stores metadata only | Done — pending queue + flush; CORS `x-file-name`; smoke/verify. Client WebP worker optimize → NEXT_PLAN Phase D |
+| F4 | Automerge documents for mergeable task/tag/category state | Done — first sync adopts client doc (2026-12-11) |
 | F5 | Projections power datatable queries | Server SQLite; client IndexedDB MVP |
 | F6 | tRPC procedures for auth, tasks/projections, tags, categories, sync, blobs | Done |
 | F7 | OpenAPI document exported from shared Zod schemas | Done |
-| F8 | PWA service worker caches app shell; does not blindly cache authed API/blob responses | Configured |
+| F8 | PWA service worker caches app shell; does not blindly cache authed API/blob responses | Configured (Scenario B); install/manifest polish → NEXT_PLAN Phase D |
 | F9 | Structured logging (requestId, route, status, duration, hashed userId) | Done |
 
 ## 7. Non-functional requirements
@@ -105,11 +106,11 @@ One account = one user. Devices are endpoints of that user, not separate tenants
 
 ## 8. Success metrics
 
-- Offline smoke: create 10 tasks offline → reload → still present → online sync → second device sees them. *(local reload OK; two-device acceptance log pending — [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md))*
+- Offline smoke: create 10 tasks offline → reload → still present → online sync → second device sees them. *(local + automated offline-sim PASS; two-browser acceptance log pending — [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md))*
 - Datatable: filter+sort+page return consistent totals from projections.
-- Compose: healthy API + web within one compose up. *(dev smoke PASS)*
+- Compose: healthy API + web within one compose up. *(dev smoke PASS incl. blob PUT/GET + CORS)*
 - OpenAPI: `/openapi.json` matches tRPC for documented routes.
-- Security smoke: unauthenticated sync/list rejected; oversized upload rejected.
+- Security smoke: unauthenticated sync/list rejected; oversized upload rejected; blob upload inserts DB row.
 
 ## 9. Threats (product-level)
 
@@ -119,7 +120,7 @@ See [docs/designs/security.md](../designs/security.md). Hardening (rate limits, 
 
 - Brand/product presence on primary surfaces; one job per view.
 - Local-first feel: optimistic local writes; sync is background status, not a modal gate.
-- Full-bleed shell header: **Tasks | Organize** + **New task** + SyncChip + Auth; routes `/`, `/organize`, `/auth`.
+- Full-bleed shell header: **Tasks | Organize** + **New task** (`/` only) + SyncChip + Auth; routes `/`, `/organize`, `/auth`.
 - Datatable is the primary task surface (one card: filter toolbar + body + footer); detail/edit/create in **one Sheet** (detail ↔ edit modes; no stacked drawers).
 - Dual UI stack (intentional): shell chrome `@/components/ui` (base-nova); feature screens `@tusk2/ui` until story-by-story migrate ([NEXT_PLAN.md](./NEXT_PLAN.md) Phase D).
 - Curated Shadcn allow-list (see `tusk2-ui-shadcn`); no component museum.

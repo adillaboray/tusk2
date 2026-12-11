@@ -1,7 +1,7 @@
 # Acceptance — two-browser CRDT sync
 
 **Goal:** Prove Topology B multi-device merge without a manual conflict UI.  
-**Status:** Checklist ready for manual run (2026-12-09). Record results in the table at the bottom when executed.
+**Status:** Checklist ready for manual run. Automated image/sync path covered by `scripts/verify-task-images.mjs` + `scripts/verify-offline-client-sim.mjs` (2026-12-11). Record two-browser results below when executed.
 
 ## Preconditions
 
@@ -49,11 +49,30 @@
 | Attachments meta syncs; image loads when blob uploaded | |
 | Logout / logout-all behave as above | |
 
+## Automated companions (API / contract)
+
+Run against a healthy Compose stack (does **not** replace the two-browser table above):
+
+```bash
+bun ./scripts/verify-task-images.mjs
+bun ./scripts/verify-offline-client-sim.mjs
+./scripts/smoke-compose.sh   # includes PUT/GET /blobs/:hash + CORS x-file-name
+```
+
+| Script | Covers |
+|--------|--------|
+| `verify-task-images.mjs` | Create/update/delete with attachments; meta-before-bytes offline-sim; blob row+file; CORS |
+| `verify-offline-client-sim.mjs` | Pending IDB-style queue → flush → sync; offline delete clears pending |
+| `smoke-compose.sh` | Health, auth, tasks.list, web, blob upload/download, CORS allow-headers |
+
+**Server note (2026-12-11):** first `sync.pushPull` for a user **adopts** the client Automerge doc (does not merge with a virgin `Automerge.from()` empty doc). Shared-history merges remain for later syncs.
+
 ## Result log
 
 | Date | Operator | Result | Notes |
 |------|----------|--------|-------|
-| 2026-12-09 | (pending manual) | — | Automate later via Playwright dual-context if desired |
+| 2026-12-09 | (pending manual) | — | Two-browser still manual |
+| 2026-12-11 | agent | **PASS** (automated) | verify-task-images + offline-sim + smoke (blob/CORS); first-sync adopt-client fix |
 
 ## Same-browser two tabs (known MVP limit)
 

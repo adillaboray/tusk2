@@ -1,0 +1,18 @@
+---
+description: Architecture deepening — scan for shallow modules, HTML report, grill a candidate
+alwaysApply: false
+---
+
+# Improve Codebase Architecture
+
+When the user asks to improve architecture, deepen modules, find shallow seams, or run an architecture review: **read and follow** [`.agents/skills/improve-codebase-architecture/SKILL.md`](../../.agents/skills/improve-codebase-architecture/SKILL.md).
+
+This skill is **user-invoked only** (`disable-model-invocation: true`) — do not auto-run on every edit.
+
+## Tusk2 adaptations
+
+- Prefer domain language from `docs/planning/GRILL_SUMMARY.md`, `docs/architecture.md`, and `.cursor/skills/tusk2-elephant/SKILL.md` (no required `GLOSSARY.md` / `docs/adr/` yet)
+- Respect locked Topology B: Automerge CRDT, IndexedDB projections, SQLite hub, out-of-band blobs
+- Do not propose multi-user collab, second projection DB, or topology changes without an explicit decision
+- Write HTML reports under `$TMPDIR` / `/tmp` only — never commit review HTML into the repo
+- After picking a deepening candidate, grill against Tusk2 local-first + security skills before implementing

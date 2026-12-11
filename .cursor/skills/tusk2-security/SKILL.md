@@ -21,6 +21,7 @@ Full model: [docs/designs/security.md](../../../docs/designs/security.md)
 ## Headers / HTTP
 
 - CORS allowlist for web origin
+- CORS `allowHeaders` must include `Content-Type`, `Authorization`, `x-request-id`, **`x-file-name`** (SPA `PUT /blobs/:hash`)
 - CSP on web; frame denial; nosniff
 - TLS outside local dev
 
@@ -29,5 +30,6 @@ Full model: [docs/designs/security.md](../../../docs/designs/security.md)
 - [ ] Unauth protected routes → 401
 - [ ] Cross-user IDOR test fails closed
 - [ ] Bad/oversized upload → 400
+- [ ] Blob PUT inserts DB row + file; GET works; CORS allows `x-file-name`
 - [ ] Logout/password change kills refresh
 - [ ] No authed JSON in SW cache

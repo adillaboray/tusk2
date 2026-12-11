@@ -33,7 +33,16 @@ description: Enforces Tusk2 local-first rules for Automerge CRDT, projections, o
 - jpeg/png/webp; ≤5MB; ≤10 per task
 - Content-addressed storage; meta in Automerge; bytes via blob API
 - Client: `apps/web/src/lib/blobs.ts` (hash, pending IDB queue, flush on sync)
-- UI: task dialog attach/preview (see PROGRESS)
+- `syncNow` **must** `flushPendingBlobUploads()` before `sync.pushPull`
+- Delete task clears that task’s pending hashes (no orphan upload)
+- UI: `TaskSheet` attach/preview (see PROGRESS)
+- Verify: `scripts/verify-task-images.mjs`, `scripts/verify-offline-client-sim.mjs`
+- **Phase D (do not implement casually):** client WebP via Web Worker **before** hash — meta/pending/PUT must use final bytes only (NEXT_PLAN Phase D Grill locks)
+
+## Sync (server)
+
+- First sync for a user: **adopt** client Automerge bytes — never merge with a virgin `Automerge.from()` empty doc (drops tasks).
+- Later syncs: `Automerge.merge(serverDoc, clientDoc)` with shared history.
 
 ## UX
 
@@ -57,3 +66,5 @@ See [docs/planning/NEXT_PLAN.md](../../../docs/planning/NEXT_PLAN.md):
 - Assuming Docker SQLite path is available in the browser
 - Importing `sql.js` default ESM under Vite without a proven loader
 - Preferring server `tasks.list` over local projections when online (online-first regression)
+- First-sync `merge(Automerge.from(empty), clientDoc)` — use adopt-client instead
+- Omitting `x-file-name` from API CORS `allowHeaders` (browser PUT never reaches `blobs`)

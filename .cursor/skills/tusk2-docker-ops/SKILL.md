@@ -55,5 +55,12 @@ docker compose up -d --build
 
 ```bash
 curl -sf http://localhost:3001/health
+./scripts/smoke-compose.sh
+# deeper: task CRUD + images + offline queue contract
+bun ./scripts/verify-task-images.mjs
+bun ./scripts/verify-offline-client-sim.mjs
 docker compose -f docker-compose.dev.yml logs -f api
 ```
+
+`smoke-compose.sh` asserts blob PUT/GET and CORS `Access-Control-Allow-Headers` includes `x-file-name`.  
+Dev bind: `./apps/api/data:/data` so host SQLite + `blobs/` match the API container.

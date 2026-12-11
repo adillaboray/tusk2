@@ -14,14 +14,16 @@ Auth: **single-user account** (email + password)
   - Access **JWT** + opaque **refresh** (hashed server-side); devices bound to account; tokens in IndexedDB for SPA MVP
   - Automerge for mergeable fields; projections for datatable
   - **Client projections = IndexedDB** (not OPFS SQLite) until sql.js/Vite WASM path is stable
-  - Sync MVP = HTTP full-doc Automerge merge (`sync.pushPull`); WS/protocol upgrade later
+  - Sync MVP = HTTP full-doc Automerge (`sync.pushPull`); **first sync adopts client doc**; later syncs merge shared history; WS/protocol later
   - Offset pagination, page size 20; **flat** list query params for OpenAPI
   - Status enum + optional 0–100 progress (list UX: semantic badge + progress bar)
-  - Attachments: jpeg/png/webp, ≤5MB, ≤10/task, content-addressed blobs (API + task-dialog UI + offline pending queue)
-  - Organize: **create/assign tags & categories** in MVP; task Sheet supports **inline create** tag/category; list/edit/delete UI deferred
+  - Attachments: jpeg/png/webp, ≤5MB, ≤10/task, content-addressed blobs (API + TaskSheet UI + offline pending queue + flush before sync); CORS allows `x-file-name`
+  - **Phase D (locked direction):** client-side JPEG/PNG → WebP in Web Worker **before** hash/pending/CRDT; server validates only; no dual original+webp store (see [NEXT_PLAN.md](./NEXT_PLAN.md) Phase D)
+  - Organize: **list-first library** (create/rename/soft-delete + usage counts); task Sheet **inline create**; assign/filter on Tasks; header hides New task on `/organize`
   - tRPC primary; OpenAPI from shared Zod; Hono on Bun
   - pino JSON logs to stdout (no task body/blob contents)
-  - Dev env: `docker-compose.dev.yml` + `scripts/smoke-compose.sh`
+  - Dev env: `docker-compose.dev.yml` + `scripts/smoke-compose.sh` (+ blob/CORS) + `verify-task-images.mjs` / `verify-offline-client-sim.mjs`
+  - Offline QA: Scenario A local-first (required) + Scenario B SW shell (optional); install/manifest + adapted PRPL (lazy/prefetch) → NEXT_PLAN Phase D
   - Dual UI stack: shell `apps/web` base-nova; features `@tusk2/ui` until migrate
 - **Assumptions:** One human owns one account across devices; no team sharing; magic-link not required; curated Shadcn only.
 
@@ -35,7 +37,8 @@ Auth: **single-user account** (email + password)
 - WS / Automerge sync-protocol (HTTP full-doc merge for MVP) → NEXT_PLAN Phase C
 - Multi-tab live list / BroadcastChannel / sync-on-focus (tabs share origin but not in-memory store; Sync now required today) → NEXT_PLAN Phase A
 - Password change + per-device revoke → NEXT_PLAN Phase B
-- Tag/category delete/edit Organize UI → NEXT_PLAN Phase D
+- Tag/category Organize UI → **shipped** (list/rename/soft-delete); design-system migrate of Organize forms → Phase D
+- Client WebP worker optimize / EXIF strip polish → NEXT_PLAN Phase D (direction locked; implement after Spec Kit story)
 - Heavy OTel/Loki stack (phase-2)
 
 ## Compliance pointer

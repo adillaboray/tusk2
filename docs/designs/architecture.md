@@ -95,8 +95,8 @@ docs/
 
 1. User mutates Automerge (local, optimistic).
 2. Projection writer UPSERT/DELETE into local IndexedDB.
-3. When online, client POSTs Automerge save bytes (base64) to `sync.pushPull`.
-4. Server merges docs, saves `sync_docs`, updates server SQLite projections.
+3. When online, client flushes pending blobs, then POSTs Automerge save bytes (base64) to `sync.pushPull`.
+4. Server: **first sync** for a user **adopts** the client doc; later syncs **merge** with stored `sync_docs`. Then save + update server SQLite projections.
 5. Datatable reads **projections only**.
 
 ## 7. Sync protocol (MVP)
@@ -104,8 +104,10 @@ docs/
 - Transport: **HTTP** tRPC `sync.pushPull` (full-doc merge). WS / Automerge sync messages = [NEXT_PLAN.md](../planning/NEXT_PLAN.md) Phase C.
 - Auth: Bearer access JWT; device must be non-revoked. Refresh tokens are **opaque** (hashed at rest), not JWTs.
 - Conflict: CRDT field merge; no manual 3-way UI.
+- **First sync:** if no `sync_docs` row, persist client bytes as-is. Do **not** `Automerge.merge` with a virgin `Automerge.from({tasks:{},…})` — independent empty roots can drop client tasks (~50% flake). Shared-history merge after that is reliable.
 - UI status: `synced` | `pending` | `error` | `offline` (shell SyncChip).
-- **Client triggers today:** app boot sync when signed in; `window` `online` → `syncNow`; manual **Sync now**.
+- **Client modules:** **DocStore** (`doc-store.ts`) owns Automerge + local projections + status bus; **SyncEngine** (`sync-engine.ts`) owns hub I/O via injected ports (token, blob flush, pushPull, notifyError). `crdt-store.ts` is a thin re-export façade for UI imports. See [GLOSSARY.md](../GLOSSARY.md).
+- **Client triggers today:** app boot sync when signed in; `window` `online` → `syncNow`; manual **Sync now**; local mutate → `schedule()`. `syncNow` order: `flushPendingBlobUploads()` → `pushPull` → merge/reproject.
 - **Multi-tab (same browser):** each tab holds its own in-memory Automerge + `subscribeStore`; other tabs do **not** auto-refresh until Sync now / reload. Live cross-tab updates = NEXT_PLAN **Phase A** (BroadcastChannel + sync-on-focus).
 
 ## 8. Datatable query contract
@@ -135,8 +137,10 @@ Response: `{ items, total, page, pageSize }`.
 | Path | Role |
 |------|------|
 | `/` | Tasks datatable |
-| `/organize` | Tag/category create (MVP create-only) |
+| `/organize` | Tag/category library (list + create + rename + soft-delete) |
 | `/auth` | Sign in / account / devices |
+
+Shell chrome (all routes): `AppHeader` + `AppFooter` (`Tusk2 v{APP_VERSION}` from `packages/shared`; SyncChip dialog for API/topology detail).
 
 ## 9. API surface (tRPC + OpenAPI)
 
@@ -153,15 +157,23 @@ Also: `GET /`, `GET /health`, `GET /openapi.json`.
 
 1. Client validates type/size (`jpeg/png/webp`, ≤5MB, ≤10/task) in task dialog.
 2. SHA-256 content hash; meta `{hash,name,mime,size}` written into Automerge only.
-3. Bytes stored in IndexedDB pending queue when offline; flushed on `syncNow` via `PUT /blobs/:hash`.
-4. Server magic-byte sniff → volume store; preview via authenticated GET → object URL.
-5. UI: `apps/web` task dialog attach/remove/preview (see PROGRESS).
+3. Bytes stored in IndexedDB pending queue when offline (or if upload fails); flushed on `syncNow` via `PUT /blobs/:hash` **before** CRDT pushPull.
+4. `PUT` headers: `Authorization`, `Content-Type`, `x-file-name` (URI-encoded). **CORS must allow `x-file-name`** or the browser never inserts into `blobs` / volume while task meta still syncs.
+5. Server: MIME allowlist + magic-byte sniff → write `BLOB_PATH/<hash>` + UPSERT `blobs` table; preview via authenticated GET → object URL.
+6. Delete task (client) clears that task’s pending hashes so reconnect does not upload orphans. **Server blob GC** after task delete is deferred (MVP leaves orphan files; see NEXT_PLAN Phase C).
+7. UI: `TaskSheet` attach/remove/preview (see PROGRESS). Verify: `scripts/verify-task-images.mjs`, `scripts/verify-offline-client-sim.mjs`.
 
-## 11. PWA
+**Phase D (planned):** optional client pipeline insert **before step 2**:
+`validate → Web Worker (resize + WebP encode) → choose smaller of output vs original → sha256(final) → pending + Automerge meta → PUT`.  
+Invariant: meta hash always matches queued/uploaded bytes. Server remains validator only (no server-side re-encode as primary path). Grill locks: [NEXT_PLAN.md](../planning/NEXT_PLAN.md) Phase D.
 
-- `vite-plugin-pwa`: precache shell.
-- Network-only for API/blob hosts.
+## 11. PWA / offline
+
+- **Scenario A (required):** local-first offline via Automerge + IndexedDB — no install/manifest required. See [PWA_QA.md](../planning/PWA_QA.md).
+- **Scenario B (optional gate):** `vite-plugin-pwa` precache shell; NetworkOnly for API/blob hosts. Prefer prod-like build (Vite dev often has no SW).
 - Data layer is Automerge + IndexedDB, not Cache API JSON.
+- Install prompt / shortcut / standalone / manifest polish → [NEXT_PLAN.md](../planning/NEXT_PLAN.md) Phase D.
+- Perf (adapted PRPL): lazy secondary routes, optional hover prefetch, shell precache only — Phase D; skip HTTP/2 Push.
 
 ## 12. Docker Compose
 
@@ -170,7 +182,8 @@ Also: `GET /`, `GET /health`, `GET /openapi.json`.
 | `docker-compose.dev.yml` | Bun watch API + Vite `:5173`; named volumes for SQLite/blobs/node_modules |
 | `docker-compose.yml` | Built API image + nginx web `:8080` |
 
-Smoke: `./scripts/smoke-compose.sh` (API_URL / WEB_URL overridable).
+Smoke: `./scripts/smoke-compose.sh` (API_URL / WEB_URL overridable) — health, auth, tasks.list, web, **blob PUT/GET**, **CORS `x-file-name`**.  
+Image/sync verify: `bun ./scripts/verify-task-images.mjs` · `bun ./scripts/verify-offline-client-sim.mjs`.
 
 ## 13. Logging
 
@@ -200,14 +213,15 @@ Phased backlog (do not pull into MVP casually):
 - [x] Monorepo scaffold
 - [x] Shared Zod + OpenAPI path
 - [x] Auth + device table + logout/devices UI
-- [x] Automerge persist + HTTP sync path
+- [x] Automerge persist + HTTP sync path (first-sync adopt-client)
 - [x] Projection writer + datatable (local + server) + tag/category filters
-- [x] Blob UI pipeline (attach/preview + pending flush)
-- [x] Compose dev health + smoke script
+- [x] Blob UI pipeline (attach/preview + pending flush + CORS `x-file-name`)
+- [x] Compose dev health + smoke script (incl. blobs + CORS)
+- [x] Automated verify: task CRUD + images + offline pending flush
 - [x] Tasks UX: single datatable card, progressive filters, row ⋯ menu, status/progress visuals
 - [x] Task Sheet: one surface for detail ↔ edit ↔ create (no dual drawers)
-- [x] Two-browser sync acceptance checklist (run log pending)
-- [x] PWA offline QA checklist (browser log pending)
+- [x] Two-browser sync acceptance checklist (manual run log pending; automated image path PASS)
+- [x] Offline QA Scenario A/B doc (A manual pending; offline-sim PASS; install → Phase D)
 - [ ] Multi-tab live list (BroadcastChannel) — NEXT_PLAN Phase A
 - [ ] Sync-on-focus quiet pull — NEXT_PLAN Phase A
 - [ ] Prod-like compose smoke gate + CSP — ops / NEXT_PLAN Phase B

@@ -1,0 +1,17 @@
+---
+description: Release workflow — version bump, changelog, tags, GitHub Releases
+alwaysApply: false
+---
+
+# Release Skills
+
+When the user says release / new version / bump version / release notes / GitHub Release / 发布 / 推送: **read and follow** [`.agents/skills/release-skills/SKILL.md`](../../.agents/skills/release-skills/SKILL.md).
+
+## Tusk2 constraints
+
+- Confirm with the user before tagging or publishing
+- Prefer `--dry-run` first when unsure
+- Keep monorepo versions aligned: root + `apps/*` + `packages/*` as needed; **`APP_VERSION` in `packages/shared`** is the product version for UI/docs
+- MVP target remains **0.1.0** until a real release is requested
+- Changelogs should mention sync/blob/security-sensitive changes clearly
+- Do not skip hooks or force-push release tags unless the user explicitly asks

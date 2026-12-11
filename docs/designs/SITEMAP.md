@@ -4,16 +4,22 @@ Index of checked-in design / planning artifacts for Elephant–Goldfish workflow
 
 | Artifact | Purpose | Status |
 |----------|---------|--------|
+| [../CHANGELOG.md](../CHANGELOG.md) | Released versions (Keep a Changelog) | Living — **0.1.0** tagged |
 | [architecture.md](./architecture.md) | System design, sync, projections, Compose | Living — aligned to shipped MVP |
+| [../GLOSSARY.md](../GLOSSARY.md) | DocStore / SyncEngine / projection terms | Living |
 | [security.md](./security.md) | Threat model & controls (topology B) | Living |
 | [ui.md](./ui.md) | SPA UI/UX contract + skill collaboration | Living |
 | [../planning/PRD.md](../planning/PRD.md) | Product requirements | Living |
 | [../planning/GRILL_SUMMARY.md](../planning/GRILL_SUMMARY.md) | Confirmed decisions | Living |
 | [../planning/PROGRESS.md](../planning/PROGRESS.md) | Implementation vs spec matrix | Living |
-| [../planning/NEXT_PLAN.md](../planning/NEXT_PLAN.md) | Phase-2 BE/FE backlog (A→B→D→C→E) | Living |
-| [../planning/ACCEPTANCE_SYNC.md](../planning/ACCEPTANCE_SYNC.md) | Two-browser sync acceptance | Living |
-| [../planning/PWA_QA.md](../planning/PWA_QA.md) | PWA / offline QA checklist | Living |
-| [../planning/SKILLS.md](../planning/SKILLS.md) | Agent skills catalog | Living |
+| [../planning/NEXT_PLAN.md](../planning/NEXT_PLAN.md) | Phase-2 BE/FE backlog (A→B→D→C→E); Phase D includes WebP worker + PRPL | Living |
+| [../planning/ACCEPTANCE_SYNC.md](../planning/ACCEPTANCE_SYNC.md) | Two-browser sync acceptance (+ automated verify refs) | Living |
+| [../planning/PWA_QA.md](../planning/PWA_QA.md) | Offline QA Scenario A/B; install/manifest → NEXT_PLAN Phase D | Living |
+| `../../scripts/verify-task-images.mjs` | Automated task CRUD + blob DB verify | Living |
+| `../../scripts/verify-offline-client-sim.mjs` | Offline pending blob → flush sim | Living |
+| `../../scripts/smoke-compose.sh` | Compose smoke (incl. blobs + CORS) | Living |
+| [../planning/SKILLS.md](../planning/SKILLS.md) | Agent skills catalog (incl. graphify) | Living |
+| `../../graphify-out/GRAPH_REPORT.md` | Knowledge-graph audit (generated; gitignored) | Generated |
 | [../speckit/constitution.md](../speckit/constitution.md) | Project principles | Living |
 | [../speckit/specify-mvp.md](../speckit/specify-mvp.md) | MVP epic stories | Living |
 | [../speckit/checklist-requirements.md](../speckit/checklist-requirements.md) | Spec quality gate | Living |
@@ -23,14 +29,14 @@ Index of checked-in design / planning artifacts for Elephant–Goldfish workflow
 | Path | Purpose |
 |------|---------|
 | `/` | Tasks datatable + TaskSheet (detail↔edit↔create) |
-| `/organize` | Tag & category create (MVP create-only) |
+| `/organize` | Tag & category library (list + create + rename + soft-delete) |
 | `/auth` | Auth / devices |
 
-Chrome: `AppHeader` full-bleed; workspace nav + New task on `/` and `/organize` only.
+Chrome: `AppHeader` full-bleed; workspace nav on `/` and `/organize`; **New task** on `/` only; **`AppFooter`** client version (`Tusk2 v{APP_VERSION}`).
 
 ## Suggested EGM next
 
-1. Run / log [ACCEPTANCE_SYNC.md](../planning/ACCEPTANCE_SYNC.md) + [PWA_QA.md](../planning/PWA_QA.md)
+1. Manual two-browser log in [ACCEPTANCE_SYNC.md](../planning/ACCEPTANCE_SYNC.md) + [PWA_QA.md](../planning/PWA_QA.md) Scenario A (B optional; install → Phase D)
 2. Next product UX: [NEXT_PLAN.md](../planning/NEXT_PLAN.md) **Phase A** (BroadcastChannel + sync-on-focus)
 3. Next hardening: NEXT_PLAN **Phase B** (rate limits, CSP, password change)
-4. Drift check: code ↔ architecture checklist + NEXT_PLAN phases
+4. Drift check: code ↔ architecture checklist + NEXT_PLAN phases (first-sync adopt-client + blob CORS documented 2026-12-11)

@@ -2,7 +2,8 @@
 
 Local-first, offline-capable task manager (PWA) — solo multi-device sync (topology B) with single-user accounts.
 
-**MVP status (0.1.0):** foundation + sync/media + tasks/org UI shipped. Ops/QA logs and phase-2 work live in [PROGRESS](docs/planning/PROGRESS.md) / [NEXT_PLAN](docs/planning/NEXT_PLAN.md).
+**MVP status (0.1.0):** foundation + sync/media + tasks/org UI shipped. Blob upload + first-sync Automerge path verified (2026-12-11). Ops/QA logs and phase-2 work live in [PROGRESS](docs/planning/PROGRESS.md) / [NEXT_PLAN](docs/planning/NEXT_PLAN.md).  
+**Release notes:** [CHANGELOG.md](CHANGELOG.md)
 
 ## Stack
 
@@ -19,6 +20,7 @@ Local-first, offline-capable task manager (PWA) — solo multi-device sync (topo
 | Next / deferred plan | [docs/planning/NEXT_PLAN.md](docs/planning/NEXT_PLAN.md) |
 | Sync acceptance | [docs/planning/ACCEPTANCE_SYNC.md](docs/planning/ACCEPTANCE_SYNC.md) |
 | PWA QA | [docs/planning/PWA_QA.md](docs/planning/PWA_QA.md) |
+| Verify scripts | `scripts/smoke-compose.sh`, `scripts/verify-task-images.mjs`, `scripts/verify-offline-client-sim.mjs` |
 | PRD | [docs/planning/PRD.md](docs/planning/PRD.md) |
 | Skills catalog | [docs/planning/SKILLS.md](docs/planning/SKILLS.md) |
 | Architecture | [docs/designs/architecture.md](docs/designs/architecture.md) |
@@ -49,9 +51,13 @@ bun run dev:web   # :5173
 cp .env.example .env
 docker compose -f docker-compose.dev.yml up -d
 ./scripts/smoke-compose.sh
+# optional deeper checks (task CRUD + images + offline queue contract):
+bun ./scripts/verify-task-images.mjs
+bun ./scripts/verify-offline-client-sim.mjs
 ```
 
-Web: `http://localhost:5173` · API: `http://localhost:3001`
+Web: `http://localhost:5173` · API: `http://localhost:3001`  
+Smoke covers health, auth, tasks.list, web shell, **blob PUT/GET**, and CORS `x-file-name`.
 
 ### Prod-like images
 

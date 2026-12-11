@@ -1,8 +1,8 @@
 # Progress & Spec Compliance — Tusk2 MVP
 
-**Updated:** 2026-12-09  
-**Topology:** B · **Auth:** single-user account  
-**Runtime:** Docker Compose dev validated (`./scripts/smoke-compose.sh` PASS)
+**Updated:** 2026-12-11 (Organize list-first CRUD UI; **release 0.1.0**)  
+**Topology:** B · **Auth:** single-user account · **Version:** 0.1.0 ([CHANGELOG.md](../../CHANGELOG.md))  
+**Runtime:** Docker Compose dev validated (`./scripts/smoke-compose.sh` PASS; includes blob PUT/GET + CORS `x-file-name`)
 
 This document is the living bridge between PRD/spec and the codebase. Prefer updating this when shipping features.  
 **Deferred / phase-2:** [NEXT_PLAN.md](./NEXT_PLAN.md)
@@ -17,11 +17,12 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | Monorepo scaffold | Done |
 | Auth API + login/register + logout/devices UI | **Done** |
 | Local-first task CRUD + datatable | Done (tag/category filters + responsive cards/table) |
-| Image attachments UI | **Done** (upload + preview + IndexedDB pending queue + flush on sync) |
+| Image attachments UI | **Done** (upload + preview + IndexedDB pending queue + flush on sync; CORS + verify scripts) |
 | UI skills (shadcn + ui-ux-pro-max) + designs/ui.md | Done |
 | Shadcn preset `b7kBs9lVD9` (nova/zinc) applied to `apps/web` | Done |
 | Shell AppHeader (SyncChip + Auth dropdown + Tooltip; compact py-2) | Done |
 | Shell AppHeader full-bleed (`justify-between`, main stays max-w-6xl) | Done |
+| Shell AppFooter client version (`APP_META` / `APP_VERSION`) | **Done** (2026-12-11; SyncChip dialog keeps rich runtime) |
 | Shell UI stack (`@/components/ui` base-nova for chrome) | Done |
 | Tasks UX pass (split components, delete confirm, debounce, empty CTA) | Done |
 | Tasks Tabs (Tasks/Organize), list-first, column sort | Done |
@@ -34,16 +35,20 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | Tasks single Sheet (detail ↔ edit ↔ create) | Done |
 | Tasks Sheet inline create tag/category | Done |
 | Tasks list tags capped (+N, no wrap) | Done |
-| CRDT sync (HTTP merge) | Done (MVP transport) |
-| Sync acceptance checklist | **Done** (manual — [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md)) |
-| PWA offline QA notes | **Done** ([PWA_QA.md](./PWA_QA.md); manual browser pass pending) |
+| CRDT sync (HTTP merge) | **Done** (MVP transport; first-sync adopts client doc — no empty `from()` merge) |
+| Sync + image automated verify | **Done** (`scripts/verify-task-images.mjs`, `scripts/verify-offline-client-sim.mjs`) |
+| Sync acceptance checklist | **Done** (manual two-browser — [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md); automated image path covered) |
+| PWA offline QA notes | **Done** ([PWA_QA.md](./PWA_QA.md) Scenario A/B; install/manifest → NEXT_PLAN Phase D) |
 | Docker Compose (dev) + smoke | Done |
 | Multi-tab live list (BroadcastChannel) | **Deferred** → NEXT_PLAN Phase A |
 | Sync-on-focus / quiet pull | **Deferred** → NEXT_PLAN Phase A |
 | Auth hardening (rate limits, CSP, password change) | **Deferred** → NEXT_PLAN Phase B |
 | Client SQLite/OPFS | **Deferred** → NEXT_PLAN Phase C |
 | WS / Automerge sync-protocol | **Deferred** → NEXT_PLAN Phase C |
-| Feature UI migrate + Organize CRUD | **Deferred** → NEXT_PLAN Phase D |
+| Organize list + rename + soft-delete UI | **Done** (2026-12-11; list-first card, usage counts, header hides New task) |
+| Feature UI migrate `@tusk2/ui` → shell | **Deferred** → NEXT_PLAN Phase D (Organize still `@tusk2/ui` forms) |
+| PWA install + adapted PRPL (lazy/prefetch) | **Deferred** → NEXT_PLAN Phase D |
+| Client WebP Web Worker optimize | **Deferred** → NEXT_PLAN Phase D (Grill direction locked 2026-12-11) |
 | Topology C / multi-user | **Deferred** → NEXT_PLAN Phase E |
 | Prod-like `docker compose` image smoke | Not fully gated |
 
@@ -58,7 +63,7 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | # | Story | Status | Notes |
 |---|-------|--------|-------|
 | 1 | Register / sign in + refresh | **Done** | + logout / logout-all / device list UI |
-| 2 | PWA shell offline | **Partial→Ready** | Config + [PWA_QA.md](./PWA_QA.md); record browser pass in log |
+| 2 | PWA / offline | **Partial→Ready** | Scenario A (local-first) required; B (SW shell) optional; install/manifest → Phase D |
 | 3 | Offline task CRUD | **Done** | Automerge + IDB projections |
 | 4 | Datatable page/filter/sort local | **Done** | + tag & category filters in UI |
 
@@ -66,15 +71,15 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 
 | # | Story | Status | Notes |
 |---|-------|--------|-------|
-| 5 | Multi-device CRDT sync | **Done (MVP)** | HTTP pushPull; acceptance checklist in ACCEPTANCE_SYNC.md |
-| 6 | Image attach/view | **Done** | Task dialog attach/preview; offline pending queue; flush on `syncNow` |
+| 5 | Multi-device CRDT sync | **Done (MVP)** | HTTP pushPull; first sync adopts client doc; ACCEPTANCE_SYNC.md |
+| 6 | Image attach/view | **Done** | Attach/preview; offline pending queue; flush on `syncNow`; CORS allows `x-file-name`; smoke + verify scripts |
 | 7 | Sync status non-blocking | **Done** | Header badge + background sync |
 
 ### P1 — Organization & platform
 
 | # | Story | Status | Notes |
 |---|-------|--------|-------|
-| 8 | Tags + categories | **Done** | Create + assign + filter |
+| 8 | Tags + categories | **Done** | Organize library (list/rename/soft-delete) + Sheet inline create + assign + filter |
 | 9 | Docker Compose health + logs | **Done** | `docker-compose.dev.yml`; pino JSON |
 | 10 | OpenAPI | **Done** | `/openapi.json` from tRPC meta + Zod |
 
@@ -85,9 +90,9 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | ID | Requirement | Status |
 |----|-------------|--------|
 | F1 | Task CRUD fields | **Done** (incl. attachments UI) |
-| F2 | Tag/category CRUD | **Done** (create; filter; no delete UI) |
-| F3 | Image blob API + UI | **Done** |
-| F4 | Automerge docs | **Done** |
+| F2 | Tag/category CRUD | **Done** (Organize list + create + rename + soft-delete; Sheet inline create; filter) |
+| F3 | Image blob API + UI | **Done** (CORS header fix 2026-12-11; bytes → `blobs` table + volume) |
+| F4 | Automerge docs | **Done** (first-sync adopt-client fix 2026-12-11) |
 | F5 | Projections for datatable | **Done** — client IndexedDB |
 | F6 | tRPC surface | **Done** |
 | F7 | OpenAPI from Zod | **Done** |
@@ -103,7 +108,7 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 |---------|-------------|----------|
 | Client wa-sqlite / OPFS SQLite | IndexedDB projections | Deferred — [NEXT_PLAN.md](./NEXT_PLAN.md) |
 | Nested `filters` object in list query | Flat scalars | OpenAPI GET compatibility |
-| Automerge sync protocol / WS | HTTP base64 full-doc merge | Deferred — NEXT_PLAN |
+| Automerge sync protocol / WS | HTTP base64 full-doc merge; **first sync = adopt client** (never merge virgin `from()` empty) | Deferred WS — NEXT_PLAN |
 | Live multi-tab table updates | Boot + `online` + Sync now (no cross-tab) | Deferred — NEXT_PLAN Phase A |
 | HttpOnly refresh cookie | Access+refresh in IndexedDB | Simpler SPA; XSS remains critical (CSP next) |
 | Hono vs Bun.serve | **Hono** on Bun | Locked |
@@ -117,6 +122,7 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | Unauth protected routes → 401 | **Pass** (smoke) |
 | Cross-user IDOR test | Not automated yet |
 | Bad/oversized upload → 400 | API + client validation |
+| Browser blob PUT CORS (`x-file-name`) | **Pass** (smoke asserts Allow-Headers) |
 | Password change invalidates refresh | `logoutAll` UI exists; no password-change flow |
 | SW cache has no `/trpc` JSON | Configured; verify via PWA_QA |
 | Logs without task titles/tokens | pino redact paths set |
@@ -128,7 +134,9 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | Item | Status |
 |------|--------|
 | `docker-compose.dev.yml` hot reload | **Done** |
-| `scripts/smoke-compose.sh` | **Done** |
+| `scripts/smoke-compose.sh` | **Done** (+ blob PUT/GET + CORS `x-file-name`) |
+| `scripts/verify-task-images.mjs` | **Done** — create/update/delete + offline-sim blob flush |
+| `scripts/verify-offline-client-sim.mjs` | **Done** — pending queue → reconnect flush → sync |
 | `docker-compose.yml` prod-like images | Present; not last smoke gate |
 | API `GET /` docs index | **Done** |
 
@@ -138,9 +146,10 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 
 ### Now / soon (ops & QA)
 
-1. Run and log [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) two-browser pass
-2. Run and log [PWA_QA.md](./PWA_QA.md) browser pass
+1. Run and log [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) two-browser pass (automated image/sync path already green)
+2. Run and log [PWA_QA.md](./PWA_QA.md) **Scenario A** (required); Scenario B if SW available on prod-like build
 3. Prod-like compose smoke + CSP headers on web
+4. Optional: wire `verify-task-images.mjs` / offline sim into CI
 
 ### Phase-2 (see [NEXT_PLAN.md](./NEXT_PLAN.md))
 
@@ -151,7 +160,7 @@ Execution order: **A → B → D (as capacity) → C → E**
 | **A** FE | BroadcastChannel multi-tab + sync-on-focus |
 | **B** BE (+ FE auth) | Rate limits, CSP/headers, password change, per-device revoke |
 | **C** BE+FE | Incremental/WS sync, tombstone GC, optional OPFS SQLite |
-| **D** FE | Migrate `@tusk2/ui` → shell UI; Organize CRUD; TanStack adopt-or-drop |
+| **D** FE | Migrate `@tusk2/ui` → shell UI; TanStack; PWA install; adapted PRPL; client WebP worker (Organize CRUD shipped) |
 | **E** Gate | Topology C (new Grill required) |
 
 ---
@@ -165,7 +174,11 @@ Execution order: **A → B → D (as capacity) → C → E**
 | [PROGRESS.md](./PROGRESS.md) | This compliance tracker |
 | [NEXT_PLAN.md](./NEXT_PLAN.md) | Deferred / phase-2 |
 | [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) | Two-device sync checklist |
-| [PWA_QA.md](./PWA_QA.md) | Offline / SW QA |
+| [PWA_QA.md](./PWA_QA.md) | Offline QA: Scenario A (local-first) + B (SW shell); install → Phase D |
+| `scripts/verify-task-images.mjs` | Automated task CRUD + blob DB insert verify |
+| `scripts/verify-offline-client-sim.mjs` | Offline pending blob → online flush sim |
+| graphify skill + rule | **Done** (`.agents/skills/graphify`, `.cursor/rules/graphify.mdc`; fresh `graphify-out/` 2026-12-11) |
+| git / release / architecture skills | **Done** (`.agents/skills/{git-workflow-and-versioning,release-skills,improve-codebase-architecture}` + matching `.cursor/rules/*.mdc`; catalogued in SKILLS.md) |
 | [architecture.md](../designs/architecture.md) | Technical design |
 | [security.md](../designs/security.md) | Threat model |
 | [ui.md](../designs/ui.md) | UI contract |

@@ -12,3 +12,4 @@ coverage
 *.log
 **/__pycache__/
 *.pyc
+graphify-out/

@@ -1,8 +1,8 @@
 # Next plan — post-MVP / phase-2
 
 **Status:** Living phased backlog for work intentionally **not** in the shipped MVP product pass.  
-**Updated:** 2026-12-09  
-**App version lock:** 0.1.0  
+**Updated:** 2026-12-11 (client WebP worker media polish locked as Phase D)  
+**App version:** **0.1.0** tagged MVP release (2026-12-11); next bump when cutting 0.1.1+  
 **Related:** [PROGRESS.md](./PROGRESS.md) · [PRD.md](./PRD.md) · [architecture.md](../designs/architecture.md) · [security.md](../designs/security.md) · [ui.md](../designs/ui.md) · [GRILL_SUMMARY.md](./GRILL_SUMMARY.md) · [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) · [PWA_QA.md](./PWA_QA.md)
 
 Use this doc when prioritizing after MVP product stories are Done. Do **not** pull phases into MVP casually — Grill + Spec Kit first for Topology C or storage/sync protocol changes.
@@ -18,8 +18,9 @@ A (FE freshness) → B (BE security + FE auth) → D (FE polish, as capacity) �
 **Ops/QA (stay on PROGRESS “now”, not phase epics):**
 
 1. Record [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) two-browser pass  
-2. Record [PWA_QA.md](./PWA_QA.md) browser pass  
-3. Prod-like `docker compose` smoke (overlaps Phase B CSP headers)
+2. Record [PWA_QA.md](./PWA_QA.md) **Scenario A** (required); Scenario B optional if SW available  
+3. Prod-like `docker compose` smoke (overlaps Phase B CSP headers)  
+Install / manifest / shortcut / standalone polish → **Phase D** (not MVP offline gate)
 
 ---
 
@@ -82,12 +83,14 @@ Toast “new tasks — click Sync” without auto-refresh.
 |------|------|--------|
 | Incremental sync | BE+FE | Automerge sync messages over HTTP polling or WebSocket; keep CRDT + projection model |
 | Doc compaction / tombstone GC | BE (+ FE soft-delete UX) | Soft-deleted tasks/tags/categories don’t bloat forever |
+| Orphan blob GC | BE | MVP leaves content-addressed files after task delete / detach; reclaim unreferenced `blobs` rows + volume files |
 | Client SQLite / OPFS | FE | Feature-flag swap behind same `TaskListQuery`; only when WASM loader proven (sql.js previously broke Vite boot) |
 
 ### Acceptance
 
 - [ ] Sync bandwidth / doc size materially better than full-doc merge under multi-device load
 - [ ] Tombstoned entities GC’d under a documented policy
+- [ ] Unreferenced blob hashes removed from DB + volume (or documented retention)
 - [ ] If OPFS ships: same list contract; no CRDT scan for lists
 
 ---
@@ -95,21 +98,53 @@ Toast “new tasks — click Sync” without auto-refresh.
 ## Phase D — FE product polish / design system
 
 **Side:** Frontend  
-**Why:** Dual UI stacks are intentional MVP debt; Organize is create-only.
+**Why:** Dual UI stacks are intentional MVP debt; Organize library UX shipped (list/rename/soft-delete) — still on `@tusk2/ui` forms until migrate.
 
 | Work | Detail |
 |------|--------|
-| Migrate feature screens | `@tusk2/ui` → `@/components/ui` (base-nova) story-by-story — tasks, auth forms; do not mix stacks in one tree |
-| Organize CRUD | List / rename / soft-delete tags & categories (CRDT already has `deleted?`) |
+| Migrate feature screens | `@tusk2/ui` → `@/components/ui` (base-nova) story-by-story — tasks, Organize, auth forms; do not mix stacks in one tree |
+| Organize CRUD | **Done (2026-12-11)** — list-first card, create, rename, soft-delete + projection cleanup; optional later: strip deleted tag/category IDs from tasks on delete |
 | TanStack Table | Adopt `useReactTable` for Tasks **or** remove unused `@tanstack/react-table` dependency |
 | Allow-list growth | Extra Shadcn only with user story + PR justification (`tusk2-ui-shadcn`) |
+| PWA installability | Manifest polish (icons / maskable / screenshots); install prompt / Add to Home Screen; shortcut icon; standalone UX; optional suppress custom install chrome. **Not** part of [PWA_QA.md](./PWA_QA.md) Scenario A/B MVP gate |
+| Perf — adapted PRPL | **Not** classic multi-page Push. For Tusk2 (local-first shell): (1) **Render** — keep first paint unblocked (shell before heavy Automerge work where measurable). (2) **Pre-cache** — keep SW shell precache; never cache `/trpc`/`/blobs`. (3) **Lazy-load** — route-split `/organize`, `/auth` (and other non-landing UI); measure before deferring Automerge/WASM. (4) **Prefetch** — optional TanStack route preload on nav hover; no server-list prefetch as source of truth; blob prefetch only for visible/next preview. **Skip** HTTP/2 server push / aggressive early hints. Measure bundle/Lighthouse before splitting. Primary: `router.tsx`, Vite build chunks, `vite-plugin-pwa` workbox |
+| Client WebP optimize | **Browser-first** convert JPEG/PNG → WebP in a **Web Worker** (OffscreenCanvas / encoder) **before** SHA-256 + pending queue + Automerge meta. Server stays validator (magic-byte + size), not primary encoder (offline). See pipeline + Grill locks below. Primary: `apps/web/src/lib/blobs.ts`, new worker module, `TaskSheet` “Optimizing…” UX |
+
+### Client WebP — locked Grill decisions (2026-12-11)
+
+| Decision | Lock |
+|----------|------|
+| Where | Client only as primary path; server does **not** re-encode for sync |
+| When vs hash | Convert → **then** `sha256` → meta `{hash,name,mime,size}` → IDB pending → Automerge → `PUT /blobs/:hash` |
+| Worker | Yes — keep TaskSheet responsive; feature-detect; fallback keep original jpeg/png/webp |
+| Already WebP | Passthrough (optional recompress only if smaller) |
+| Resize | Longest edge cap (e.g. 1920) before encode |
+| Quality | Lossy ~0.75–0.82; if output ≥ input size, keep original |
+| Allowlist | Still jpeg/png/webp in; HEIC/GIF/BMP rejected |
+| Filename | Prefer `*.webp` for converted; optional `originalName` later (Zod/schema change if shipped) |
+| Dual store | No — one content-addressed blob (final bytes only) |
+
+**Invariant:** CRDT attachment meta always describes the **exact bytes** uploaded / queued (never hash pre-convert then upload post-convert).
+
+### Spec story (draft — Spec Kit before code)
+
+*As a user, when I attach a JPEG/PNG, the app optimizes it to WebP on-device in the background so uploads/sync stay smaller, offline still works, and the UI stays responsive.*
 
 ### Acceptance
 
 - [ ] Feature screens on one design stack (or clear remaining migrate backlog)
-- [ ] Organize supports edit/delete with projection updates
+- [x] Organize supports edit/delete with projection updates (list + rename + soft-delete UI)
 - [ ] No orphaned TanStack Table dependency without usage
 - [ ] New components documented against allow-list
+- [ ] Install / shortcut / standalone / manifest QA documented (extend PWA_QA when shipping)
+- [ ] Landing route stays eager; secondary routes lazy with measured smaller initial JS
+- [ ] Prefetch (if any) does not reintroduce online-first list reads or private API caching
+- [ ] Documented in architecture / PWA_QA as Phase D perf notes when shipped
+- [ ] JPEG/PNG → WebP in worker before hash; meta + pending + PUT use final bytes
+- [ ] Offline attach still queues final bytes; flush on `syncNow` unchanged order
+- [ ] Encode failure → soft fallback to original allowlisted file + toast
+- [ ] Server still rejects hash mismatch / bad magic / oversized **output**
+- [ ] Verify script or manual note covers webp-converted upload path
 
 ---
 
@@ -129,6 +164,7 @@ Requires **new Grill** + Elephant docs (authz model, CRDT scoping, ACL) before a
 - Magic-link auth as primary
 - Team sharing / ACL inside Automerge docs (without Phase E design)
 - Shadcn component museum “for completeness”
+- Classic PRPL **Push** (HTTP/2 push / speculative early hints) as a primary perf strategy
 
 ---
 

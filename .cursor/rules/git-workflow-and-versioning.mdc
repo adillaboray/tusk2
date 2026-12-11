@@ -1,0 +1,18 @@
+---
+description: Git workflow — commits, branches, PRs, semantic versioning, changelogs
+alwaysApply: false
+---
+
+# Git Workflow and Versioning
+
+When committing, branching, resolving conflicts, splitting messy work into atomic commits, opening/reviewing PRs, tagging, or writing commit/changelog messages: **read and follow** [`.agents/skills/git-workflow-and-versioning/SKILL.md`](../../.agents/skills/git-workflow-and-versioning/SKILL.md).
+
+## Tusk2 constraints (override skill defaults when they conflict)
+
+- **Only commit / push / open PRs when the user explicitly asks** (see user git rules)
+- Prefer short-lived branches off `main`; keep `main` deployable
+- Conventional, “why”-focused commit messages via HEREDOC
+- Never update git config; never force-push `main`/`master` without explicit user request
+- App version lives in `packages/shared` `APP_VERSION` (0.1.0 MVP) — bump only when releasing
+
+After substantive commits that change `apps/` or `packages/`, optionally run `graphify update .` if `graphify-out/` exists.

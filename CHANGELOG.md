@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to Tusk2 are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## 0.1.0 - 2026-12-11
+
+First tagged MVP release (topology B, single-user account). Product version: `APP_VERSION` in `packages/shared`.
+
+### Features
+
+- Local-first task CRUD with Automerge CRDT, IndexedDB projections, and HTTP `sync.pushPull`
+- First sync adopts the client Automerge document (no virgin empty `from()` merge)
+- Image attachments: content-addressed blobs, offline pending queue, flush before sync; CORS allows `x-file-name`
+- Tasks datatable (filter/sort/page), single TaskSheet (detail ↔ edit ↔ create), shell SyncChip + AuthMenu
+- Organize library: list-first tags/categories with create, rename, soft-delete, and usage counts
+- App shell footer shows client version (`Tusk2 v0.1.0`); SyncChip dialog keeps API/topology detail
+- Docker Compose (dev + prod-like), smoke script, OpenAPI from shared Zod, pino JSON logs
+
+### Fixes
+
+- Blob PUT path inserts DB + volume when browser sends `x-file-name` (CORS allow-headers)
+- Soft-deleted tags/categories removed from local IndexedDB projections on reproject
+
+### Refactor
+
+- Client DocStore + SyncEngine split (ports for token, blob flush, pushPull, notifyError); `crdt-store` façade retained
+- Removed unused nested `vite-monorepo` historical scaffold
+
+### Documentation
+
+- Planning docs (PRD, PROGRESS, GRILL, NEXT_PLAN, PWA_QA, ACCEPTANCE_SYNC) aligned to shipped MVP
+- Design docs (architecture, security, ui, SITEMAP) + `docs/GLOSSARY.md` (DocStore / SyncEngine)
+- Agent skills catalog and Cursor rules (elephant, local-first, security, UI, graphify, git, release)
+
+### Tests
+
+- `scripts/verify-task-images.mjs` — task CRUD + blob DB insert
+- `scripts/verify-offline-client-sim.mjs` — pending blob → reconnect flush → sync
+- `scripts/smoke-compose.sh` — health, auth, tasks.list, web, blob PUT/GET, CORS

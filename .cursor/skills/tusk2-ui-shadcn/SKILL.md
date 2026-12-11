@@ -38,8 +38,8 @@ Add a component only when a user story needs it; document why in the PR.
 | Task detail / edit / create | **One** `TaskSheet` (`sheet` right): modes `detail` ↔ `edit` ↔ `create` — **never** stacked/side-by-side drawers. Detail has Edit/Delete; Edit replaces same Sheet; Save from edit returns to detail; create owned by `TaskCreateHost`. Inline **New category…** / **+ New tag** in form (CRDT upsert, case-insensitive dedupe, auto-select). Delete confirm stays Dialog |
 | Auth | Route `/auth`. Card + Form; logout / devices. Header **hides** Tasks/Organize nav and New task |
 | Sync | Shell `SyncChip` only |
-| Shell layout | Full-bleed `AppHeader`: brand + **Tasks\|Organize** links (`aria-current`) \| **New task** + Sync + Avatar; hide workspace chrome on `/auth`; `main` `max-w-6xl` |
-| Organize | Route `/organize` — tag/category settings |
+| Shell layout | Full-bleed `AppHeader`: brand + **Tasks\|Organize** links (`aria-current`) \| **New task** (`/` only) + Sync + Avatar; hide workspace chrome on `/auth`; `main` `max-w-6xl`; **`AppFooter`** muted mono client version (`APP_META`) — not datatable pagination |
+| Organize | Route `/organize` — **list-first** one card (Tags \| Categories): create + inventory + usage counts; inline rename; soft-delete confirm Dialog; no New task in header; `@tusk2/ui` forms (`task-organize.tsx`) |
 
 ## Responsive / a11y (from ui-ux-pro-max)
 
