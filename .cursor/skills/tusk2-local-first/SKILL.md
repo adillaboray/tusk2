@@ -54,7 +54,7 @@ description: Enforces Tusk2 local-first rules for Automerge CRDT, projections, o
 
 See [docs/planning/NEXT_PLAN.md](../../../docs/planning/NEXT_PLAN.md):
 
-- Multi-tab BroadcastChannel + IDB rehydrate (+ optional toast); sync-on-focus
+- Multi-tab BroadcastChannel + IDB rehydrate; sync-on-focus (quiet pull when the window returns; list updates, optional toast/row highlight). Live refresh while the window stays focused → Phase C
 - First-sync splash (Phase A): block create/edit only while a virgin signed-in device adopts the server doc; later sync stays non-blocking
 - Client OPFS/SQLite, WS sync-protocol, Topology C, Shadcn sprawl  
 
