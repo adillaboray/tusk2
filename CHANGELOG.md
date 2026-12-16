@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `docs/planning/PROGRESS.md`: record prod VPS HTTPS deploy and checklist link
 - PWA Scenario A manual PASS on prod (2026-12-16); auth offline UX improvement deferred to `NEXT_PLAN` Phase D
+- Phase A: first-sync splash while a new device quietly adopts the server document (not implemented)
 
 ## 0.1.0 - 2026-12-11
 

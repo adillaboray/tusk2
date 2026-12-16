@@ -1,7 +1,7 @@
 # Next plan — post-MVP / phase-2
 
 **Status:** Living phased backlog for work intentionally **not** in the shipped MVP product pass.  
-**Updated:** 2026-12-16 (prod PWA Scenario A manual; auth offline UX deferred to Phase D)  
+**Updated:** 2026-12-16 (Phase A: first-sync splash gate for a new device)  
 **App version:** **0.1.0** tagged MVP release (2026-12-11); next bump when cutting 0.1.1+  
 **Related:** [PROGRESS.md](./PROGRESS.md) · [PRD.md](./PRD.md) · [architecture.md](../designs/architecture.md) · [security.md](../designs/security.md) · [ui.md](../designs/ui.md) · [GRILL_SUMMARY.md](./GRILL_SUMMARY.md) · [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) · [PWA_QA.md](./PWA_QA.md)
 
@@ -34,6 +34,7 @@ Install / manifest / shortcut / standalone polish → **Phase D** (not MVP offli
 | BroadcastChannel | After local write / successful sync: `BroadcastChannel("tusk2")` `{ type: "store-changed" }`. Peers rehydrate Automerge from IndexedDB **or** refresh projections + `emit()`. | `apps/web/src/lib/crdt-store.ts`, list subscribers |
 | Soft toast | Optional non-blocking “Updated from another tab” (respect `prefers-reduced-motion`) | toast consumers |
 | Sync-on-focus | `visibilitychange` → visible + online + signed-in → quiet `syncNow()` | `crdt-store.ts` / app shell |
+| First-sync gate | Splash only while a **signed-in, online, virgin** device adopts the server doc. Background `syncNow` stays quiet. Dismiss on `synced`, on `error`/`offline`, or after a short timeout so boot never stays blank. Do **not** block later edits or signed-out local CRUD. | `apps/web/src/main.tsx`, shell overlay; reuse `skeleton` from the allow-list |
 | Docs | Tick acceptance when done | ACCEPTANCE_SYNC, PWA_QA, PROGRESS |
 
 ### Acceptance
@@ -41,6 +42,8 @@ Install / manifest / shortcut / standalone polish → **Phase D** (not MVP offli
 - [ ] Tab A creates task → Tab B list updates without Sync now (same profile, same origin)
 - [ ] Tab A deletes/edits → Tab B reflects after broadcast
 - [ ] Focus returning to a signed-in tab converges with server without requiring a click (sync-on-focus)
+- [ ] New signed-in device shows a splash until the first adopt finishes, then the task list matches the account; creating a task during that splash is not possible
+- [ ] Splash uses `aria-busy`, one motion at most, and `prefers-reduced-motion`; offline or sync error dismisses it (no blank lock)
 - [ ] Documented in ACCEPTANCE_SYNC + PWA_QA
 
 ### Not sufficient alone
