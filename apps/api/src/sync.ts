@@ -32,6 +32,15 @@ function emptyDoc(): Automerge.Doc<DocShape> {
   return Automerge.from<DocShape>({ tasks: {}, tags: {}, categories: {} });
 }
 
+/** `Automerge.from()` with no user edits — one initial change. */
+function isVirginDoc(doc: Automerge.Doc<DocShape>): boolean {
+  return Automerge.getAllChanges(doc).length <= 1;
+}
+
+function liveTaskCount(doc: Automerge.Doc<DocShape>): number {
+  return Object.values(doc.tasks ?? {}).filter((t) => t && !t.deleted).length;
+}
+
 export function loadUserDoc(userId: string): Automerge.Doc<DocShape> {
   const row = db.prepare("SELECT doc_bytes FROM sync_docs WHERE user_id = ?").get(userId) as
     | { doc_bytes: Uint8Array | Buffer }
@@ -101,7 +110,22 @@ export function mergeClientDoc(userId: string, clientBytes: Uint8Array): Uint8Ar
 
   const bytes = row.doc_bytes instanceof Uint8Array ? row.doc_bytes : new Uint8Array(row.doc_bytes);
   const serverDoc = Automerge.load<DocShape>(bytes);
+
+  // Another device with no local edits must receive the server doc, not merge a virgin root.
+  if (isVirginDoc(clientDoc)) {
+    return bytes;
+  }
+
   const merged = Automerge.merge(serverDoc, clientDoc);
+  const mergedLive = liveTaskCount(merged);
+  const bestLive = Math.max(liveTaskCount(serverDoc), liveTaskCount(clientDoc));
+  // Independent histories can drop every task. Keep the richer doc instead of a lossy merge.
+  if (mergedLive < bestLive) {
+    const winner = liveTaskCount(clientDoc) >= liveTaskCount(serverDoc) ? clientDoc : serverDoc;
+    saveUserDoc(userId, winner);
+    return Automerge.save(winner);
+  }
+
   saveUserDoc(userId, merged);
   return Automerge.save(merged);
 }

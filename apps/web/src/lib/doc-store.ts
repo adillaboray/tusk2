@@ -128,10 +128,29 @@ export function exportDocBytes(): Uint8Array {
   return Automerge.save(doc);
 }
 
+function isVirginDoc(value: Automerge.Doc<DocShape>): boolean {
+  return Automerge.getAllChanges(value).length <= 1;
+}
+
+function liveTaskCount(value: Automerge.Doc<DocShape>): number {
+  return Object.values(value.tasks ?? {}).filter((t) => t && !t.deleted).length;
+}
+
 /** Merge remote hub doc, persist, reproject — SyncEngine only. */
 export async function importMergedRemote(remoteBytes: Uint8Array) {
   const remote = Automerge.load<DocShape>(remoteBytes);
-  doc = Automerge.merge(doc, remote);
+  if (isVirginDoc(doc)) {
+    // New browser: adopt the account doc. Merging two virgin roots drops tasks ~50%.
+    doc = remote;
+  } else {
+    const merged = Automerge.merge(doc, remote);
+    const best = Math.max(liveTaskCount(doc), liveTaskCount(remote));
+    if (liveTaskCount(merged) < best) {
+      doc = liveTaskCount(remote) >= liveTaskCount(doc) ? remote : doc;
+    } else {
+      doc = merged;
+    }
+  }
   await persistDoc();
   await projectAll();
   emit();

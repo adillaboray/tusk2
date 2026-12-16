@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixes
 
 - `apps/web/Dockerfile`: copy `tsconfig.base.json` and `bun.lockb`; use Debian Bun image for prod web build (Tailwind oxide on Alpine musl failed)
+- Multi-device: a second browser with an empty Automerge doc adopts the server document instead of merging independent roots (that merge drops tasks ~50%)
 
 ### Documentation
 

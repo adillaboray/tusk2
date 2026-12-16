@@ -42,7 +42,8 @@ description: Enforces Tusk2 local-first rules for Automerge CRDT, projections, o
 ## Sync (server)
 
 - First sync for a user: **adopt** client Automerge bytes — never merge with a virgin `Automerge.from()` empty doc (drops tasks).
-- Later syncs: `Automerge.merge(serverDoc, clientDoc)` with shared history.
+- A **new device** with no local edits must **adopt the server doc** (do not merge its virgin root). Same on the client when importing the hub reply.
+- Later syncs: `Automerge.merge` only when both sides have real edits; if a merge would drop live tasks, keep the richer doc.
 
 ## UX
 
