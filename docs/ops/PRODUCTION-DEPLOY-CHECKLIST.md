@@ -429,7 +429,7 @@ curl -sf https://tusk2-api.adillaboray.my.id/health
 |---------|--------|
 | `fatal: detected dubious ownership` | [§C2](#c2-git-on-vps-ownership); use `deploy` or `safe.directory` |
 | `web` Docker build `tsc` errors | `git pull` ≥ `d9c5823`; `build --no-cache web` |
-| SPA calls `localhost:3001` | Rebuild `web` with `VITE_API_URL` set |
+| SPA calls `localhost:3001` / CORS loopback | Set `VITE_API_URL` in `.env`, `build --no-cache web`, hard-refresh browser; verify bundle: `curl -s https://app/assets/index-*.js \| grep -c localhost` → 0 |
 | Blob upload fails / CORS | `WEB_ORIGIN` must exactly match `https://tusk2.adillaboray.my.id` |
 | Let’s Encrypt fails | DNS A records point to this server; ports 80/443 open |
 | 502 from proxy | `docker compose ps`; API health; proxy → 127.0.0.1:3001/8080 |
