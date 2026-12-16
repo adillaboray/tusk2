@@ -32,13 +32,13 @@
 | Phase | Topic | Status | Date completed | Notes |
 |-------|--------|--------|----------------|-------|
 | 0 | Pre-flight (DNS plan, secrets, release) | 🟡 | 2026-12-16 | Hostname + sizing OK; JWT/tag saat deploy |
-| 1a | VPS provider (panel) | 🟡 | 2026-12-16 | Ubuntu 22.04 ECS; cek Security Group 80/443 |
+| 1a | VPS provider (panel) | 🟡 | 2026-12-16 | SG **internet** TCP 80/443 (bukan hanya intranet) |
 | 1b | OS hardening (SSH, UFW, users) | 🟡 | 2026-12-16 | Bootstrap selesai; ops via root Workbench |
 | 2 | DNS records | ✅ | 2026-12-16 | Netlify A `tusk2` + `tusk2-api` → 8.215.51.50; dig OK |
 | 3 | Docker on server | ✅ | 2026-12-16 | Bootstrap + `docker compose` OK |
-| 4 | App deploy (clone, `.env`, compose) | 🟡 | 2026-12-16 | `api` healthy, `web` up; verifikasi curl lokal |
-| 5 | TLS reverse proxy (Caddy/nginx) | ⬜ | | **Langkah berikutnya** — Caddyfile + reload |
-| 6 | Smoke & verification | ⬜ | | |
+| 4 | App deploy (clone, `.env`, compose) | ✅ | 2026-12-16 | curl lokal + HTTPS OK |
+| 5 | TLS reverse proxy (Caddy/nginx) | ✅ | 2026-12-16 | Let's Encrypt kedua host; Caddy restart pasca-SG |
+| 6 | Smoke & verification | 🟡 | | Jalankan `smoke-compose.sh` dari laptop |
 | 7 | First use & day-2 ops | ⬜ | | |
 | 8 | Backups | ⬜ | | |
 | 9 | Monitoring & alerts | ⬜ | | |
@@ -115,21 +115,21 @@
 - [x] **Build** with correct `VITE_API_URL` (baked into web image); needs `apps/web/Dockerfile` ≥ `d9c5823`
 - [x] `docker compose --env-file .env up -d --build`
 - [x] `docker compose ps` — `api` healthy, `web` up
-- [ ] Local checks on VPS:
-  - [ ] `curl -s http://127.0.0.1:3001/health` → `"ok":true`
-  - [ ] `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/` → `200`
+- [x] Local checks on VPS:
+  - [x] `curl -s http://127.0.0.1:3001/health` → `"ok":true`
+  - [x] `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/` → `200`
 - [ ] (Recommended) Bind compose ports to **127.0.0.1** only via server-side override (not public 3001/8080)
 
 ---
 
 ## Phase 5 — TLS reverse proxy
 
-- [ ] Install **Caddy** or **nginx** on host (not only in containers)
-- [ ] Virtual host **`app.<domain>`** → `127.0.0.1:8080`
-- [ ] Virtual host **`api.<domain>`** → `127.0.0.1:3001`
-- [ ] Certificates issued (Let’s Encrypt / Caddy auto HTTPS)
-- [ ] Browser: `https://app.<domain>` loads SPA
-- [ ] Browser/curl: `https://api.<domain>/health` OK
+- [x] Install **Caddy** or **nginx** on host (not only in containers)
+- [x] Virtual host **`app.<domain>`** → `127.0.0.1:8080`
+- [x] Virtual host **`api.<domain>`** → `127.0.0.1:3001`
+- [x] Certificates issued (Let’s Encrypt / Caddy auto HTTPS)
+- [x] Browser: `https://app.<domain>` loads SPA
+- [x] Browser/curl: `https://api.<domain>/health` OK
 - [ ] If `VITE_API_URL` or domains changed: **rebuild `web`** and `docker compose up -d`
 - [ ] (Cloudflare) Enable proxy + **Full (strict)** only after origin cert valid
 
@@ -433,6 +433,8 @@ curl -sf https://tusk2-api.adillaboray.my.id/health
 | Blob upload fails / CORS | `WEB_ORIGIN` must exactly match `https://tusk2.adillaboray.my.id` |
 | Let’s Encrypt fails | DNS A records point to this server; ports 80/443 open |
 | 502 from proxy | `docker compose ps`; API health; proxy → 127.0.0.1:3001/8080 |
+| Browser timeout, HTTP OK only after SG fix | Alibaba rules need **NicType `internet`** for 80/443, not only `intranet` |
+| HTTPS TLS error after Caddy first start | Restart Caddy once public 80 is open so ACME http-01 succeeds |
 
 ---
 
