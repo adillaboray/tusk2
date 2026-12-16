@@ -6,6 +6,8 @@ import {
   deleteLocalCategory,
   deleteLocalTag,
   deleteLocalTask,
+  listLocalTasks,
+  replaceLocalTasks,
   upsertLocalCategory,
   upsertLocalTag,
   upsertLocalTask,
@@ -79,6 +81,46 @@ async function persistDoc() {
   await set(DOC_KEY, Automerge.save(doc));
 }
 
+/** Copy projection-only tasks back into Automerge before push.
+ * A bad merge can empty the CRDT while IndexedDB still shows the list. */
+export async function ensureDocIncludesLocalTasks() {
+  const { items } = await listLocalTasks({
+    page: 1,
+    pageSize: 500,
+    sortBy: "updatedAt",
+    sortDir: "desc",
+  });
+  const missing = items.filter((task) => {
+    const current = doc.tasks?.[task.id];
+    return !current || current.deleted;
+  });
+  if (missing.length === 0) return;
+
+  doc = Automerge.change(doc, (d) => {
+    if (!d.tasks) d.tasks = {};
+    for (const task of missing) {
+      d.tasks[task.id] = {
+        title: task.title,
+        description: task.description ?? "",
+        status: task.status,
+        progress: task.progress ?? null,
+        categoryId: task.categoryId ?? null,
+        tagIds: [...(task.tagIds ?? [])],
+        attachments: [...(task.attachments ?? [])].map((a) => ({
+          hash: a.hash,
+          name: a.name,
+          mime: a.mime,
+          size: a.size,
+        })),
+        createdAt: task.createdAt,
+        updatedAt: task.updatedAt,
+        deleted: false,
+      };
+    }
+  });
+  await persistDoc();
+}
+
 async function projectAll() {
   for (const [id, tag] of Object.entries(doc.tags)) {
     if (tag.deleted) {
@@ -94,12 +136,10 @@ async function projectAll() {
     }
     await upsertLocalCategory(id, cat.name);
   }
+  const nextTasks: Record<string, TaskProjection> = {};
   for (const [id, task] of Object.entries(doc.tasks)) {
-    if (task.deleted) {
-      await deleteLocalTask(id);
-      continue;
-    }
-    await upsertLocalTask({
+    if (task.deleted) continue;
+    nextTasks[id] = {
       id,
       title: task.title,
       description: task.description,
@@ -110,8 +150,9 @@ async function projectAll() {
       attachments: [...task.attachments],
       createdAt: task.createdAt,
       updatedAt: task.updatedAt,
-    });
+    };
   }
+  await replaceLocalTasks(nextTasks);
 }
 
 export async function initCrdtStore() {
@@ -119,6 +160,7 @@ export async function initCrdtStore() {
   if (saved) {
     doc = Automerge.load<DocShape>(saved);
   }
+  await ensureDocIncludesLocalTasks();
   await projectAll();
   emit();
 }
@@ -137,7 +179,7 @@ function liveTaskCount(value: Automerge.Doc<DocShape>): number {
 }
 
 /** Marker kept in the production bundle so a deploy can be verified. */
-export const SYNC_WIRE = "tusk2-sync-adopt-2";
+export const SYNC_WIRE = "tusk2-sync-adopt-3";
 
 /** Merge remote hub doc, persist, reproject — SyncEngine only. */
 export async function importMergedRemote(remoteBytes: Uint8Array) {

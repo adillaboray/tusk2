@@ -25,6 +25,10 @@ async function writeTasks(tasks: Record<string, TaskProjection>) {
   await set(TASKS_KEY, tasks);
 }
 
+export async function replaceLocalTasks(tasks: Record<string, TaskProjection>) {
+  await writeTasks(tasks);
+}
+
 export async function upsertLocalTask(task: TaskProjection) {
   const tasks = await readTasks();
   tasks[task.id] = task;

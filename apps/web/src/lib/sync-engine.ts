@@ -1,4 +1,5 @@
 import {
+  ensureDocIncludesLocalTasks,
   exportDocBytes,
   importMergedRemote,
   setSyncRequestHandler,
@@ -68,6 +69,7 @@ export async function syncNow() {
     setSyncStatus("pending");
     try {
       await p.flushBlobs();
+      await ensureDocIncludesLocalTasks();
       const messageBase64 = bytesToBase64(exportDocBytes());
       const res = await p.pushPull(messageBase64);
       if (res.messageBase64) {
