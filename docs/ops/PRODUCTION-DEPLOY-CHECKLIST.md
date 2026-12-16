@@ -138,11 +138,11 @@
 
 ## Phase 6 — Smoke & verification
 
-- [ ] From machine with repo tools:  
-      `API_URL=https://api.<domain> WEB_URL=https://app.<domain> ./scripts/smoke-compose.sh`
-- [ ] All smoke checks **PASSED** (health, auth, tasks, web `/`, blob PUT/GET, CORS `x-file-name`)
-- [ ] (Optional) `bun ./scripts/verify-task-images.mjs`
-- [ ] (Optional) `bun ./scripts/verify-offline-client-sim.mjs`
+- [x] From machine with repo tools:  
+      `API_URL=https://tusk2-api.adillaboray.my.id WEB_URL=https://tusk2.adillaboray.my.id ./scripts/smoke-compose.sh` (2026-12-16)
+- [x] All smoke checks **PASSED** (health, auth, tasks, web `/`, blob PUT/GET, CORS `x-file-name`)
+- [ ] (Optional) `bun ./scripts/verify-task-images.mjs` — run on **VPS** or skip disk asserts; from laptop fails `blob file missing on disk` (BLOB_DIR is local path)
+- [ ] (Optional) `bun ./scripts/verify-offline-client-sim.mjs` — prod run 2026-12-16: most PASS; last orphan-blob assert FAIL (investigate or run against local compose)
 - [ ] PWA: install / offline smoke per [PWA_QA.md](../planning/PWA_QA.md) on HTTPS origin
 
 ---
