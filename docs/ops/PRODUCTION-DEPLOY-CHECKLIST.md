@@ -22,7 +22,7 @@
 | `api` hostname | `tusk2-api.adillaboray.my.id` |
 | Apex (Netlify, unchanged) | `adillaboray.my.id` |
 | Deploy path on server | `/opt/tusk2` |
-| Release tag / commit | _(pilih saat deploy)_ |
+| Release tag / commit | `main` @ `d9c5823` (prod VPS 2026-12-16) |
 | VPS access | Alibaba Workbench → Ubuntu **22.04.5** LTS |
 
 ---
@@ -33,11 +33,11 @@
 |-------|--------|--------|----------------|-------|
 | 0 | Pre-flight (DNS plan, secrets, release) | 🟡 | 2026-12-16 | Hostname + sizing OK; JWT/tag saat deploy |
 | 1a | VPS provider (panel) | 🟡 | 2026-12-16 | Ubuntu 22.04 ECS; cek Security Group 80/443 |
-| 1b | OS hardening (SSH, UFW, users) | 🟡 | | Workbench root login; jalankan bootstrap |
+| 1b | OS hardening (SSH, UFW, users) | 🟡 | 2026-12-16 | Bootstrap selesai; ops via root Workbench |
 | 2 | DNS records | ✅ | 2026-12-16 | Netlify A `tusk2` + `tusk2-api` → 8.215.51.50; dig OK |
-| 3 | Docker on server | ⬜ | | Setelah `scripts/ops/vps-bootstrap-ubuntu22.sh` |
-| 4 | App deploy (clone, `.env`, compose) | ⬜ | | |
-| 5 | TLS reverse proxy (Caddy/nginx) | ⬜ | | |
+| 3 | Docker on server | ✅ | 2026-12-16 | Bootstrap + `docker compose` OK |
+| 4 | App deploy (clone, `.env`, compose) | 🟡 | 2026-12-16 | `api` healthy, `web` up; verifikasi curl lokal |
+| 5 | TLS reverse proxy (Caddy/nginx) | ⬜ | | **Langkah berikutnya** — Caddyfile + reload |
 | 6 | Smoke & verification | ⬜ | | |
 | 7 | First use & day-2 ops | ⬜ | | |
 | 8 | Backups | ⬜ | | |
@@ -76,12 +76,12 @@
 ## Phase 1b — OS hardening (on the server)
 
 - [x] First login (Workbench / SSH) works
-- [ ] `apt update && apt upgrade -y` _(via [bootstrap script](../../scripts/ops/vps-bootstrap-ubuntu22.sh))_
-- [ ] Create user **`deploy`** (or equivalent) with `sudo`
+- [x] `apt update && apt upgrade -y` _(via [bootstrap script](../../scripts/ops/vps-bootstrap-ubuntu22.sh))_
+- [x] Create user **`deploy`** (or equivalent) with `sudo`
 - [ ] Install `authorized_keys` for `deploy`; confirm `ssh deploy@<ip>`
 - [ ] Harden SSH: `PermitRootLogin no`, `PasswordAuthentication no`; reload `sshd`
-- [ ] Install basics: `git`, `curl`, `ufw`, `fail2ban`, `unattended-upgrades`
-- [ ] **UFW:** allow OpenSSH, 80, 443; default deny incoming; `ufw enable`
+- [x] Install basics: `git`, `curl`, `ufw`, `fail2ban`, `unattended-upgrades`
+- [x] **UFW:** allow OpenSSH, 80, 443; default deny incoming; `ufw enable`
 - [ ] (Optional) Restrict SSH at UFW to your IP (matches cloud firewall)
 
 ---
@@ -100,21 +100,21 @@
 
 ## Phase 3 — Docker on server
 
-- [ ] Install Docker (official script or distro packages)
-- [ ] Install **Docker Compose** plugin (`docker compose version`)
-- [ ] Add `deploy` to `docker` group; re-login; `docker ps` works without sudo
-- [ ] Create app directory, e.g. `/opt/tusk2`, owned by `deploy`
+- [x] Install Docker (official script or distro packages)
+- [x] Install **Docker Compose** plugin (`docker compose version`)
+- [x] Add `deploy` to `docker` group; re-login; `docker ps` works without sudo
+- [x] Create app directory, e.g. `/opt/tusk2`, owned by `deploy`
 
 ---
 
 ## Phase 4 — Application deploy
 
-- [ ] `git clone` repo into deploy path
-- [ ] `git checkout` release tag
-- [ ] Create **`.env`** on server (`chmod 600`) from `.env.example` + production values
-- [ ] **Build** with correct `VITE_API_URL` (baked into web image)
-- [ ] `docker compose --env-file .env up -d --build`
-- [ ] `docker compose ps` — `api` healthy, `web` up
+- [x] `git clone` repo into deploy path
+- [x] `git checkout` release tag _(prod: `main` @ `d9c5823`)_
+- [x] Create **`.env`** on server (`chmod 600`) from `.env.example` + production values
+- [x] **Build** with correct `VITE_API_URL` (baked into web image); needs `apps/web/Dockerfile` ≥ `d9c5823`
+- [x] `docker compose --env-file .env up -d --build`
+- [x] `docker compose ps` — `api` healthy, `web` up
 - [ ] Local checks on VPS:
   - [ ] `curl -s http://127.0.0.1:3001/health` → `"ok":true`
   - [ ] `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/` → `200`
@@ -329,7 +329,9 @@ Open `https://tusk2.adillaboray.my.id`, register account, test sync/images.
 
 ## Alibaba ECS — Workbench (langkah Anda sekarang)
 
-**Sudah:** Phase 2 DNS ✅ · login Workbench sebagai `root` · Ubuntu 22.04 · reboot mungkin perlu setelah upgrade.
+**Sudah:** Phase 2 DNS ✅ · Phase 3–4 (compose up) 🟡 · login Workbench sebagai `root` · Ubuntu 22.04.
+
+**Berikutnya:** Phase 5 Caddy (§D) → smoke HTTPS → Phase 6–7.
 
 ### A. Security Group (panel Alibaba, sebelum TLS)
 
@@ -363,18 +365,33 @@ Tunggu ~1 menit, buka Workbench lagi.
 
 ### C. Deploy app (user `deploy` atau root)
 
+**Git ownership:** `/opt/tusk2` dimiliki user `deploy`. Jika `git pull` sebagai `root` gagal dengan `dubious ownership`, lihat [§C2 Git on VPS](#c2-git-on-vps-ownership).
+
 ```bash
-su - deploy   # jika bootstrap sudah buat user deploy
+su - deploy   # disarankan — hindari safe.directory di root
 cd /opt/tusk2
-git clone <repo-url> .
-git checkout <tag>
+git clone https://github.com/adillaboray/tusk2.git .
+git pull      # update; butuh commit ≥ d9c5823 untuk web Docker build
 openssl rand -base64 48   # JWT_ACCESS_SECRET
 openssl rand -base64 48   # JWT_REFRESH_SECRET
 nano .env                  # WEB_ORIGIN, VITE_API_URL, JWT_*
 chmod 600 .env
+docker compose --env-file .env build --no-cache web   # setelah Dockerfile fix
 docker compose --env-file .env up -d --build
 curl -s http://127.0.0.1:3001/health
 ```
+
+### C2. Git on VPS (ownership)
+
+Git 2.35+ menolak operasi jika pemilik direktori repo ≠ user yang menjalankan perintah.
+
+| Opsi | Perintah | Kapan |
+|------|----------|--------|
+| **A (disarankan)** | `su - deploy` lalu `cd /opt/tusk2 && git pull` | Deploy rutin |
+| **B (root / Workbench)** | `git config --global --add safe.directory /opt/tusk2` lalu `git pull` | Sekali jika terpaksa root; catatan: config di **server**, bukan repo |
+| **C (sekali, tanpa config)** | `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=/opt/tusk2 git -C /opt/tusk2 pull` | Alternatif tanpa `--global` |
+
+Setelah pull, pastikan: `git log -1 --oneline` → `d9c5823` atau lebih baru (`fix(web): Docker build...`).
 
 ### D. Caddyfile
 
@@ -393,12 +410,27 @@ curl -sf https://tusk2-api.adillaboray.my.id/health
 
 ---
 
+## Docker web image (prod build)
+
+`docker compose build web` menjalankan `tsc` + `vite build` di dalam image.
+
+| Failure | Cause | Fix (in repo ≥ `d9c5823`) |
+|---------|--------|---------------------------|
+| `Cannot read file tsconfig.base.json` | Root base config not copied into build context | `COPY tsconfig.base.json` in `apps/web/Dockerfile` |
+| Cascade TS errors (`import.meta`, `strictNullChecks`, …) | Same — `extends` base broken | Same |
+| `@tailwindcss/oxide` native binding / Alpine | musl vs glibc | Build stage uses `oven/bun:1.1.33-debian`, not Alpine |
+| Lockfile not used | Wrong glob | `COPY bun.lockb` at monorepo root |
+
+---
+
 ## Troubleshooting (common)
 
 | Symptom | Check |
 |---------|--------|
+| `fatal: detected dubious ownership` | [§C2](#c2-git-on-vps-ownership); use `deploy` or `safe.directory` |
+| `web` Docker build `tsc` errors | `git pull` ≥ `d9c5823`; `build --no-cache web` |
 | SPA calls `localhost:3001` | Rebuild `web` with `VITE_API_URL` set |
-| Blob upload fails / CORS | `WEB_ORIGIN` must exactly match `https://app.<domain>` |
+| Blob upload fails / CORS | `WEB_ORIGIN` must exactly match `https://tusk2.adillaboray.my.id` |
 | Let’s Encrypt fails | DNS A records point to this server; ports 80/443 open |
 | 502 from proxy | `docker compose ps`; API health; proxy → 127.0.0.1:3001/8080 |
 

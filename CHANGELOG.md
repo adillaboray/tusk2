@@ -5,6 +5,17 @@ All notable changes to Tusk2 are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixes
+
+- `apps/web/Dockerfile`: copy `tsconfig.base.json` and `bun.lockb`; use Debian Bun image for prod web build (Tailwind oxide on Alpine musl failed)
+
+### Documentation
+
+- `docs/ops/PRODUCTION-DEPLOY-CHECKLIST.md`: Netlify + Alibaba VPS runbook, progress, Docker web build pitfalls, Git `dubious ownership` / `safe.directory`
+- `scripts/ops/vps-bootstrap-ubuntu22.sh`: post-bootstrap notes for git ownership and minimum web Dockerfile commit
+
 ## 0.1.0 - 2026-12-11
 
 First tagged MVP release (topology B, single-user account). Product version: `APP_VERSION` in `packages/shared`.

@@ -14,7 +14,7 @@ Track VPS deploy progress: [docs/ops/PRODUCTION-DEPLOY-CHECKLIST.md](../../../do
 | Service | Role |
 |---------|------|
 | `api` | Bun API; mounts SQLite + blobs |
-| `web` | Static SPA (nginx) or dev frontend profile |
+| `web` | Static SPA (nginx); prod build stage **Debian Bun** + `tsconfig.base.json` in image (Tailwind oxide) |
 
 Volumes: `tusk2-sqlite`, `tusk2-blobs`  
 Health: `GET /health` on API  
@@ -54,6 +54,8 @@ Web `:5173` · API `:3001` · volumes for SQLite/blobs + shared `node_modules`.
 docker compose up -d --build
 # WEB_URL=http://localhost:8080 ./scripts/smoke-compose.sh
 ```
+
+VPS `/opt/tusk2`: run `git pull` as user **`deploy`** (repo owner), or `git config --global --add safe.directory /opt/tusk2` if using root — see checklist §C2.
 
 ## Smoke
 
