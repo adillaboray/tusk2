@@ -51,8 +51,10 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | PWA install + adapted PRPL (lazy/prefetch) | **Deferred** → NEXT_PLAN Phase D |
 | Client WebP Web Worker optimize | **Deferred** → NEXT_PLAN Phase D (Grill direction locked 2026-12-11) |
 | Topology C / multi-user | **Deferred** → NEXT_PLAN Phase E |
-| Prod VPS HTTPS (`docker compose` + Caddy) | **Done** (2026-12-16; auth.register in browser; automated prod smoke optional) |
-| Prod-like `docker compose` image smoke | **Partial** — run `smoke-compose.sh` against prod URLs when convenient |
+| Prod VPS HTTPS (`docker compose` + Caddy) | **Done** (2026-12-16; account registered on prod) |
+| Prod smoke + verify scripts | **Done** (2026-12-16; `smoke-compose.sh`, `verify-*` @ prod API) |
+| PWA Scenario A manual (prod) | **Done** (2026-12-16; signed-in + signed-out; auth offline toast → NEXT_PLAN Phase D) |
+| Prod-like `docker compose` image smoke | **Done** (prod URLs) |
 
 **Overall:** MVP product stories for foundation + sync/media + org are **implemented**. Production is **live** on a single VPS; remaining ops = backup/monitoring, optional prod smoke/PWA log, and phase-2 in NEXT_PLAN.
 

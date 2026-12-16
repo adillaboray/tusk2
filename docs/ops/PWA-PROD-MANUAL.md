@@ -28,11 +28,11 @@ No install / no service worker required. Proves IndexedDB + Automerge + sync chi
 
 | Check | Pass? |
 |-------|-------|
-| Offline create task | ☐ |
-| Offline edit task | ☐ |
-| Sync chip `offline` when network offline | ☐ |
-| No false `synced` while offline | ☐ |
-| Online again → sync / task persists | ☐ |
+| Offline create task | ☑ 2026-12-16 |
+| Offline edit task | ☑ 2026-12-16 |
+| Sync chip `offline` when network offline | ☑ |
+| No false `synced` while offline | ☑ |
+| Online again → sync / task persists | ☑ |
 
 ### A2 — Signed out (optional but recommended)
 
@@ -44,7 +44,9 @@ No install / no service worker required. Proves IndexedDB + Automerge + sync chi
 
 | Check | Pass? |
 |-------|-------|
-| Signed-out offline CRUD | ☐ |
+| Signed-out offline CRUD | ☑ 2026-12-16 |
+
+**Note:** Sign-in / Register while still offline **will fail** (server auth required). Raw browser toast `Failed to fetch` is expected today; friendlier copy tracked in [NEXT_PLAN.md](../planning/NEXT_PLAN.md) Phase D — not a Scenario A failure.
 
 ### A3 — Offline image (optional)
 
@@ -90,8 +92,8 @@ Prod Docker build includes `vite-plugin-pwa` + SW.
 
 | Date | Scenario | Browser | Result | Tester |
 |------|----------|---------|--------|--------|
-| | A signed-in | | | |
-| | A signed-out | | | |
-| | B shell | | | |
+| 2026-12-16 | A signed-in | Chrome, prod | **PASS** | manual |
+| 2026-12-16 | A signed-out | Chrome, prod | **PASS** | offline CRUD OK; login offline = expected network error |
+| | B shell | | pending | |
 
 When Scenario A signed-in passes, update checklist Phase 6 PWA checkbox and [PWA_QA.md](../planning/PWA_QA.md) result table.

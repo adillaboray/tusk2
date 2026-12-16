@@ -1,7 +1,7 @@
 # Next plan — post-MVP / phase-2
 
 **Status:** Living phased backlog for work intentionally **not** in the shipped MVP product pass.  
-**Updated:** 2026-12-11 (client WebP worker media polish locked as Phase D)  
+**Updated:** 2026-12-16 (prod PWA Scenario A manual; auth offline UX deferred to Phase D)  
 **App version:** **0.1.0** tagged MVP release (2026-12-11); next bump when cutting 0.1.1+  
 **Related:** [PROGRESS.md](./PROGRESS.md) · [PRD.md](./PRD.md) · [architecture.md](../designs/architecture.md) · [security.md](../designs/security.md) · [ui.md](../designs/ui.md) · [GRILL_SUMMARY.md](./GRILL_SUMMARY.md) · [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) · [PWA_QA.md](./PWA_QA.md)
 
@@ -103,6 +103,7 @@ Toast “new tasks — click Sync” without auto-refresh.
 | Work | Detail |
 |------|--------|
 | Migrate feature screens | `@tusk2/ui` → `@/components/ui` (base-nova) story-by-story — tasks, Organize, auth forms; do not mix stacks in one tree |
+| Auth offline UX | `/auth` when signed out: login/register **require network** (expected). Improve UX only: pre-check `navigator.onLine`, disable Sign in/Register offline, friendly copy instead of raw `Failed to fetch` (prod manual QA 2026-12-16). No offline login queue in MVP. Primary: `apps/web/src/pages/auth.tsx`, optional shared `authErrorMessage()` in `api.ts` |
 | Organize CRUD | **Done (2026-12-11)** — list-first card, create, rename, soft-delete + projection cleanup; optional later: strip deleted tag/category IDs from tasks on delete |
 | TanStack Table | Adopt `useReactTable` for Tasks **or** remove unused `@tanstack/react-table` dependency |
 | Allow-list growth | Extra Shadcn only with user story + PR justification (`tusk2-ui-shadcn`) |
@@ -145,6 +146,7 @@ Toast “new tasks — click Sync” without auto-refresh.
 - [ ] Encode failure → soft fallback to original allowlisted file + toast
 - [ ] Server still rejects hash mismatch / bad magic / oversized **output**
 - [ ] Verify script or manual note covers webp-converted upload path
+- [ ] Auth page: offline guard + clear toast/copy for sign-in/register (not browser `Failed to fetch`)
 
 ---
 

@@ -136,5 +136,6 @@ Record / polish later — [NEXT_PLAN.md](./NEXT_PLAN.md) **Phase D**:
 | 2026-12-09 | — | — | pending | Legacy checklist |
 | 2026-12-11 | A (script) | n/a | **PASS** | `verify-offline-client-sim.mjs` |
 | 2026-12-16 | A (script) | prod API | **PASS** | `verify-offline-client-sim.mjs` @ `tusk2-api.adillaboray.my.id` |
-| | A (manual) | `https://tusk2.adillaboray.my.id` | pending | Steps: [PWA-PROD-MANUAL.md](../ops/PWA-PROD-MANUAL.md) |
+| 2026-12-16 | A (manual) signed-in | Chrome, prod HTTPS | **PASS** | Offline CRUD + sync chip; [PWA-PROD-MANUAL.md](../ops/PWA-PROD-MANUAL.md) |
+| 2026-12-16 | A (manual) signed-out | Chrome, prod HTTPS | **PASS** | Offline CRUD OK; login offline fails (network required) — toast `Failed to fetch` → Phase D auth UX |
 | | B (manual) | prod compose web | pending | Same doc, Scenario B |

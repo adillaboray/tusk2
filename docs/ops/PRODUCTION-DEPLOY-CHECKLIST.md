@@ -39,7 +39,7 @@
 | 3 | Docker on server | ✅ | 2026-12-16 | Bootstrap + `docker compose` OK |
 | 4 | App deploy (clone, `.env`, compose) | ✅ | 2026-12-16 | curl lokal + HTTPS OK |
 | 5 | TLS reverse proxy (Caddy/nginx) | ✅ | 2026-12-16 | Let's Encrypt kedua host; Caddy restart pasca-SG |
-| 6 | Smoke & verification | ✅ | 2026-12-16 | `smoke-compose.sh` PASS prod; verify scripts from laptop partial (see §Phase 6) |
+| 6 | Smoke & verification | ✅ | 2026-12-16 | smoke + verify scripts PASS; PWA Scenario A manual PASS (signed-in + signed-out) |
 | 7 | First use & day-2 ops | 🟡 | 2026-12-16 | Akun prod terdaftar; sync/gambar belum dicatat |
 | 8 | Backups | ⬜ | | |
 | 9 | Monitoring & alerts | ⬜ | | |
@@ -143,7 +143,8 @@
 - [x] All smoke checks **PASSED** (health, auth, tasks, web `/`, blob PUT/GET, CORS `x-file-name`)
 - [x] (Optional) `bun ./scripts/verify-task-images.mjs` — prod API 2026-12-16 **ALL VERIFY CHECKS PASSED** (auto `SKIP_BLOB_DISK` for non-localhost)
 - [x] (Optional) `bun ./scripts/verify-offline-client-sim.mjs` — prod 2026-12-16 **ALL OFFLINE CLIENT SIM CHECKS PASSED**
-- [ ] PWA manual on prod: [PWA-PROD-MANUAL.md](./PWA-PROD-MANUAL.md) (Scenario A required; B optional)
+- [x] PWA manual on prod: [PWA-PROD-MANUAL.md](./PWA-PROD-MANUAL.md) — **Scenario A** signed-in + signed-out **PASS** 2026-12-16 (login while offline shows `Failed to fetch` — expected; UX → [NEXT_PLAN](../planning/NEXT_PLAN.md) Phase D)
+- [ ] PWA **Scenario B** (optional): SW offline reload — same doc
 
 ---
 
@@ -332,7 +333,7 @@ Open `https://tusk2.adillaboray.my.id`, register account, test sync/images.
 
 **Live (2026-12-16):** DNS Netlify → Alibaba VPS → Caddy TLS → Compose → **register OK**.
 
-**Open ops:** Phase 6 `smoke-compose.sh`, Phase 7 sync/gambar, Phase 8 backup, localhost-only compose ports.
+**Open ops:** Phase 7 sync/gambar multi-device, Phase 8 backup, PWA Scenario B optional, localhost-only compose ports.
 
 ### A. Security Group (panel Alibaba, sebelum TLS)
 
