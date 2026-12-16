@@ -10,6 +10,9 @@ import { join } from "node:path";
 
 const API_URL = process.env.API_URL ?? "http://localhost:3001";
 const BLOB_DIR = process.env.BLOB_DIR ?? join(import.meta.dir, "../apps/api/data/blobs");
+const SKIP_BLOB_DISK =
+  process.env.SKIP_BLOB_DISK_CHECK === "1" ||
+  (!API_URL.includes("localhost") && !API_URL.includes("127.0.0.1"));
 
 const PNG_B64 =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
@@ -65,7 +68,12 @@ async function putBlob(token, bytes, name, mime = "image/png") {
   });
   const text = await res.text();
   if (!res.ok) fail(`PUT blob ${hash}: ${res.status} ${text}`);
-  if (!existsSync(join(BLOB_DIR, hash))) fail(`blob file missing on disk: ${hash}`);
+  if (SKIP_BLOB_DISK) {
+    const get = await getBlob(token, hash);
+    if (!get.ok) fail(`blob not readable via API after PUT: ${hash} (${get.status})`);
+  } else if (!existsSync(join(BLOB_DIR, hash))) {
+    fail(`blob file missing on disk: ${hash}`);
+  }
   pass(`PUT blob ${name} → ${hash.slice(0, 12)}…`);
   return { hash, name, mime, size: bytes.length };
 }
@@ -277,17 +285,21 @@ async function main() {
   // --- 7) Client offline contract (code-level assertions) ---
   // prepareAttachment queues IDB when offline; syncNow no-ops offline; online event → syncNow → flush
   const blobsSrc = await Bun.file(join(import.meta.dir, "../apps/web/src/lib/blobs.ts")).text();
-  const crdtSrc = await Bun.file(join(import.meta.dir, "../apps/web/src/lib/crdt-store.ts")).text();
+  const syncSrc = await Bun.file(join(import.meta.dir, "../apps/web/src/lib/sync-engine.ts")).text();
+  const mainSrc = await Bun.file(join(import.meta.dir, "../apps/web/src/main.tsx")).text();
   if (!blobsSrc.includes("PENDING_BLOBS_KEY") || !blobsSrc.includes("flushPendingBlobUploads")) {
     fail("client missing pending blob queue");
   }
-  if (!crdtSrc.includes("await flushPendingBlobUploads()")) {
-    fail("syncNow does not flush pending blobs first");
+  if (!syncSrc.includes("await p.flushBlobs()")) {
+    fail("syncNow does not flush pending blobs first (sync-engine)");
   }
-  if (!crdtSrc.includes('window.addEventListener("online"')) {
-    fail("missing online→syncNow hook");
+  if (!mainSrc.includes("flushPendingBlobUploads")) {
+    fail("main boot missing flushBlobs → flushPendingBlobUploads wiring");
   }
-  if (!crdtSrc.includes('if (!navigator.onLine)')) {
+  if (!syncSrc.includes('addEventListener("online"')) {
+    fail("missing online→syncNow hook (sync-engine)");
+  }
+  if (!syncSrc.includes("!p.getOnline()")) {
     fail("syncNow missing offline short-circuit");
   }
   pass("CLIENT: offline queue + syncNow flush + online hook present");

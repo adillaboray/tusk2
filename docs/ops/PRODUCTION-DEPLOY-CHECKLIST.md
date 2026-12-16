@@ -141,9 +141,9 @@
 - [x] From machine with repo tools:  
       `API_URL=https://tusk2-api.adillaboray.my.id WEB_URL=https://tusk2.adillaboray.my.id ./scripts/smoke-compose.sh` (2026-12-16)
 - [x] All smoke checks **PASSED** (health, auth, tasks, web `/`, blob PUT/GET, CORS `x-file-name`)
-- [ ] (Optional) `bun ./scripts/verify-task-images.mjs` — run on **VPS** or skip disk asserts; from laptop fails `blob file missing on disk` (BLOB_DIR is local path)
-- [ ] (Optional) `bun ./scripts/verify-offline-client-sim.mjs` — prod run 2026-12-16: most PASS; last orphan-blob assert FAIL (investigate or run against local compose)
-- [ ] PWA: install / offline smoke per [PWA_QA.md](../planning/PWA_QA.md) on HTTPS origin
+- [x] (Optional) `bun ./scripts/verify-task-images.mjs` — prod API 2026-12-16 **ALL VERIFY CHECKS PASSED** (auto `SKIP_BLOB_DISK` for non-localhost)
+- [x] (Optional) `bun ./scripts/verify-offline-client-sim.mjs` — prod 2026-12-16 **ALL OFFLINE CLIENT SIM CHECKS PASSED**
+- [ ] PWA: install / offline smoke per [PWA_QA.md](../planning/PWA_QA.md) on HTTPS origin (Scenario A manual: DevTools → Offline)
 
 ---
 

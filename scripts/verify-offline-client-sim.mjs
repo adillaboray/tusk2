@@ -21,11 +21,12 @@ function sha256(buf) {
 }
 
 function uniqueJpeg() {
-  const n = (Date.now() % 180) + 10;
+  const salt = createHash("sha256").update(crypto.randomUUID()).digest();
+  const n = (Date.now() % 180) + 10 + (salt[0] % 40);
   const body = Buffer.alloc(4 + n);
   body[0] = 0xff;
   body[1] = 0xd8;
-  for (let i = 2; i < body.length - 2; i++) body[i] = (i * 17) & 0xff;
+  for (let i = 2; i < body.length - 2; i++) body[i] = (i * 17 + salt[i % salt.length]) & 0xff;
   body[body.length - 2] = 0xff;
   body[body.length - 1] = 0xd9;
   return body;
