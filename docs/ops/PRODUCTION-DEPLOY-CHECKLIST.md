@@ -143,7 +143,7 @@
 - [x] All smoke checks **PASSED** (health, auth, tasks, web `/`, blob PUT/GET, CORS `x-file-name`)
 - [x] (Optional) `bun ./scripts/verify-task-images.mjs` — prod API 2026-12-16 **ALL VERIFY CHECKS PASSED** (auto `SKIP_BLOB_DISK` for non-localhost)
 - [x] (Optional) `bun ./scripts/verify-offline-client-sim.mjs` — prod 2026-12-16 **ALL OFFLINE CLIENT SIM CHECKS PASSED**
-- [ ] PWA: install / offline smoke per [PWA_QA.md](../planning/PWA_QA.md) on HTTPS origin (Scenario A manual: DevTools → Offline)
+- [ ] PWA manual on prod: [PWA-PROD-MANUAL.md](./PWA-PROD-MANUAL.md) (Scenario A required; B optional)
 
 ---
 

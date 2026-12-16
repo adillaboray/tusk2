@@ -135,5 +135,6 @@ Record / polish later — [NEXT_PLAN.md](./NEXT_PLAN.md) **Phase D**:
 |------|----------|---------------|--------|-------|
 | 2026-12-09 | — | — | pending | Legacy checklist |
 | 2026-12-11 | A (script) | n/a | **PASS** | `verify-offline-client-sim.mjs` |
-| | A (manual) | | | |
-| | B (manual) | | | Prefer prod-like build |
+| 2026-12-16 | A (script) | prod API | **PASS** | `verify-offline-client-sim.mjs` @ `tusk2-api.adillaboray.my.id` |
+| | A (manual) | `https://tusk2.adillaboray.my.id` | pending | Steps: [PWA-PROD-MANUAL.md](../ops/PWA-PROD-MANUAL.md) |
+| | B (manual) | prod compose web | pending | Same doc, Scenario B |

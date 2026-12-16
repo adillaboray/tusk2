@@ -7,7 +7,8 @@ description: Guides Tusk2 Docker Compose setup for API, web, SQLite and blob vol
 
 ## Production checklist
 
-Track VPS deploy progress: [docs/ops/PRODUCTION-DEPLOY-CHECKLIST.md](../../../docs/ops/PRODUCTION-DEPLOY-CHECKLIST.md).
+Track VPS deploy progress: [docs/ops/PRODUCTION-DEPLOY-CHECKLIST.md](../../../docs/ops/PRODUCTION-DEPLOY-CHECKLIST.md).  
+Prod PWA manual QA: [docs/ops/PWA-PROD-MANUAL.md](../../../docs/ops/PWA-PROD-MANUAL.md).
 
 ## Compose expectations
 
