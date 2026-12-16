@@ -1,8 +1,9 @@
-FROM oven/bun:1.1.33-alpine AS build
+# Debian (glibc) — @tailwindcss/oxide native binding fails on Alpine musl
+FROM oven/bun:1.1.33-debian AS build
 WORKDIR /app
 ARG VITE_API_URL=http://localhost:3001
 ENV VITE_API_URL=$VITE_API_URL
-COPY package.json bun.lock* ./
+COPY package.json bun.lockb tsconfig.base.json ./
 COPY apps/web/package.json apps/web/
 COPY apps/api/package.json apps/api/
 COPY packages/shared/package.json packages/shared/
