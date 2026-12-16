@@ -39,7 +39,7 @@
 | 3 | Docker on server | ✅ | 2026-12-16 | Bootstrap + `docker compose` OK |
 | 4 | App deploy (clone, `.env`, compose) | ✅ | 2026-12-16 | curl lokal + HTTPS OK |
 | 5 | TLS reverse proxy (Caddy/nginx) | ✅ | 2026-12-16 | Let's Encrypt kedua host; Caddy restart pasca-SG |
-| 6 | Smoke & verification | 🟡 | 2026-12-16 | Browser register OK; `smoke-compose.sh` opsional |
+| 6 | Smoke & verification | ✅ | 2026-12-16 | `smoke-compose.sh` PASS prod; verify scripts from laptop partial (see §Phase 6) |
 | 7 | First use & day-2 ops | 🟡 | 2026-12-16 | Akun prod terdaftar; sync/gambar belum dicatat |
 | 8 | Backups | ⬜ | | |
 | 9 | Monitoring & alerts | ⬜ | | |
