@@ -136,21 +136,27 @@ function liveTaskCount(value: Automerge.Doc<DocShape>): number {
   return Object.values(value.tasks ?? {}).filter((t) => t && !t.deleted).length;
 }
 
+/** Marker kept in the production bundle so a deploy can be verified. */
+export const SYNC_WIRE = "tusk2-sync-adopt-2";
+
 /** Merge remote hub doc, persist, reproject — SyncEngine only. */
 export async function importMergedRemote(remoteBytes: Uint8Array) {
   const remote = Automerge.load<DocShape>(remoteBytes);
-  if (isVirginDoc(doc)) {
-    // New browser: adopt the account doc. Merging two virgin roots drops tasks ~50%.
+  const localLive = liveTaskCount(doc);
+  const remoteLive = liveTaskCount(remote);
+  if (isVirginDoc(doc) || remoteLive > localLive) {
+    // New or empty device: take the server doc. Merging a separate Automerge root drops tasks.
     doc = remote;
   } else {
     const merged = Automerge.merge(doc, remote);
-    const best = Math.max(liveTaskCount(doc), liveTaskCount(remote));
+    const best = Math.max(localLive, remoteLive);
     if (liveTaskCount(merged) < best) {
-      doc = liveTaskCount(remote) >= liveTaskCount(doc) ? remote : doc;
+      doc = remoteLive >= localLive ? remote : doc;
     } else {
       doc = merged;
     }
   }
+  (globalThis as { __TUSK2_SYNC__?: string }).__TUSK2_SYNC__ = SYNC_WIRE;
   await persistDoc();
   await projectAll();
   emit();

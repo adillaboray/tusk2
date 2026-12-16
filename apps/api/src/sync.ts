@@ -111,8 +111,9 @@ export function mergeClientDoc(userId: string, clientBytes: Uint8Array): Uint8Ar
   const bytes = row.doc_bytes instanceof Uint8Array ? row.doc_bytes : new Uint8Array(row.doc_bytes);
   const serverDoc = Automerge.load<DocShape>(bytes);
 
-  // Another device with no local edits must receive the server doc, not merge a virgin root.
-  if (isVirginDoc(clientDoc)) {
+  // Another device with no local edits, or an empty doc from a bad earlier merge,
+  // must receive the server doc — not merge a separate Automerge root.
+  if (isVirginDoc(clientDoc) || (liveTaskCount(clientDoc) === 0 && liveTaskCount(serverDoc) > 0)) {
     return bytes;
   }
 
