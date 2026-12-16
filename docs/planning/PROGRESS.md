@@ -1,8 +1,9 @@
 # Progress & Spec Compliance — Tusk2 MVP
 
-**Updated:** 2026-12-11 (Organize list-first CRUD UI; **release 0.1.0**)  
+**Updated:** 2026-12-16 (production VPS HTTPS deploy; first prod account registered)  
 **Topology:** B · **Auth:** single-user account · **Version:** 0.1.0 ([CHANGELOG.md](../../CHANGELOG.md))  
-**Runtime:** Docker Compose dev validated (`./scripts/smoke-compose.sh` PASS; includes blob PUT/GET + CORS `x-file-name`)
+**Runtime:** Docker Compose dev validated (`./scripts/smoke-compose.sh` PASS; includes blob PUT/GET + CORS `x-file-name`)  
+**Production:** `https://tusk2.adillaboray.my.id` + `https://tusk2-api.adillaboray.my.id` (Alibaba ECS, Caddy, Netlify DNS for subdomains) — [PRODUCTION-DEPLOY-CHECKLIST.md](../ops/PRODUCTION-DEPLOY-CHECKLIST.md)
 
 This document is the living bridge between PRD/spec and the codebase. Prefer updating this when shipping features.  
 **Deferred / phase-2:** [NEXT_PLAN.md](./NEXT_PLAN.md)
@@ -50,9 +51,10 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | PWA install + adapted PRPL (lazy/prefetch) | **Deferred** → NEXT_PLAN Phase D |
 | Client WebP Web Worker optimize | **Deferred** → NEXT_PLAN Phase D (Grill direction locked 2026-12-11) |
 | Topology C / multi-user | **Deferred** → NEXT_PLAN Phase E |
-| Prod-like `docker compose` image smoke | Not fully gated |
+| Prod VPS HTTPS (`docker compose` + Caddy) | **Done** (2026-12-16; auth.register in browser; automated prod smoke optional) |
+| Prod-like `docker compose` image smoke | **Partial** — run `smoke-compose.sh` against prod URLs when convenient |
 
-**Overall:** MVP product stories for foundation + sync/media + org are **implemented**. Remaining work is mostly ops hardening, manual QA logging, and phase-2 items in NEXT_PLAN.
+**Overall:** MVP product stories for foundation + sync/media + org are **implemented**. Production is **live** on a single VPS; remaining ops = backup/monitoring, optional prod smoke/PWA log, and phase-2 in NEXT_PLAN.
 
 ---
 
@@ -137,7 +139,7 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | `scripts/smoke-compose.sh` | **Done** (+ blob PUT/GET + CORS `x-file-name`) |
 | `scripts/verify-task-images.mjs` | **Done** — create/update/delete + offline-sim blob flush |
 | `scripts/verify-offline-client-sim.mjs` | **Done** — pending queue → reconnect flush → sync |
-| `docker-compose.yml` prod-like images | Present; not last smoke gate |
+| `docker-compose.yml` prod-like images | **Deployed** 2026-12-16 (`tusk2*.adillaboray.my.id`); prod `smoke-compose.sh` optional |
 | API `GET /` docs index | **Done** |
 
 ---

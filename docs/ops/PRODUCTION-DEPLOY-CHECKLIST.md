@@ -22,7 +22,8 @@
 | `api` hostname | `tusk2-api.adillaboray.my.id` |
 | Apex (Netlify, unchanged) | `adillaboray.my.id` |
 | Deploy path on server | `/opt/tusk2` |
-| Release tag / commit | `main` @ `d9c5823` (prod VPS 2026-12-16) |
+| Release tag / commit | `main` (prod live 2026-12-16; register OK setelah `VITE_API_URL` rebuild) |
+| Prod URLs | App `https://tusk2.adillaboray.my.id` · API `https://tusk2-api.adillaboray.my.id` |
 | VPS access | Alibaba Workbench → Ubuntu **22.04.5** LTS |
 
 ---
@@ -31,15 +32,15 @@
 
 | Phase | Topic | Status | Date completed | Notes |
 |-------|--------|--------|----------------|-------|
-| 0 | Pre-flight (DNS plan, secrets, release) | 🟡 | 2026-12-16 | Hostname + sizing OK; JWT/tag saat deploy |
-| 1a | VPS provider (panel) | 🟡 | 2026-12-16 | SG **internet** TCP 80/443 (bukan hanya intranet) |
+| 0 | Pre-flight (DNS plan, secrets, release) | ✅ | 2026-12-16 | `.env` + JWT on VPS |
+| 1a | VPS provider (panel) | 🟡 | 2026-12-16 | SG **internet** TCP 80/443 ✅ |
 | 1b | OS hardening (SSH, UFW, users) | 🟡 | 2026-12-16 | Bootstrap selesai; ops via root Workbench |
 | 2 | DNS records | ✅ | 2026-12-16 | Netlify A `tusk2` + `tusk2-api` → 8.215.51.50; dig OK |
 | 3 | Docker on server | ✅ | 2026-12-16 | Bootstrap + `docker compose` OK |
 | 4 | App deploy (clone, `.env`, compose) | ✅ | 2026-12-16 | curl lokal + HTTPS OK |
 | 5 | TLS reverse proxy (Caddy/nginx) | ✅ | 2026-12-16 | Let's Encrypt kedua host; Caddy restart pasca-SG |
-| 6 | Smoke & verification | 🟡 | | Jalankan `smoke-compose.sh` dari laptop |
-| 7 | First use & day-2 ops | ⬜ | | |
+| 6 | Smoke & verification | 🟡 | 2026-12-16 | Browser register OK; `smoke-compose.sh` opsional |
+| 7 | First use & day-2 ops | 🟡 | 2026-12-16 | Akun prod terdaftar; sync/gambar belum dicatat |
 | 8 | Backups | ⬜ | | |
 | 9 | Monitoring & alerts | ⬜ | | |
 | 10 | Security sign-off | ⬜ | | |
@@ -49,11 +50,11 @@
 
 ## Phase 0 — Pre-flight
 
-- [ ] Choose **release tag** or commit to deploy (not untested `main` unless intentional)
+- [x] Choose **release tag** or commit to deploy (not untested `main` unless intentional)
 - [x] Decide hostnames: **`app`** (SPA) + **`api`** (API) on same VPS IP
-- [ ] Generate **JWT_ACCESS_SECRET** and **JWT_REFRESH_SECRET** (32+ bytes; e.g. `openssl rand -base64 48`)
-- [ ] Store secrets in password manager / vault (not in git)
-- [ ] Draft production `.env` values (see [Required environment](#required-environment))
+- [x] Generate **JWT_ACCESS_SECRET** and **JWT_REFRESH_SECRET** (32+ bytes; e.g. `openssl rand -base64 48`)
+- [x] Store secrets in password manager / vault (not in git)
+- [x] Draft production `.env` values (see [Required environment](#required-environment))
 - [x] Confirm VPS sizing: **≥2 GB RAM** (4 GB recommended for `docker compose build`), **≥25 GB** disk
 - [ ] Read [security.md](../designs/security.md) — TLS, XSS/tokens, single API writer (SQLite)
 
@@ -63,10 +64,10 @@
 
 - [x] OS image: **Ubuntu 22.04 or 24.04 LTS**
 - [ ] Attach **SSH public key** at create (avoid password-only root)
-- [ ] **Cloud firewall** attached:
+- [x] **Cloud firewall** attached:
   - [ ] Allow **22/tcp** from **your IP only** (not `0.0.0.0/0` if avoidable)
-  - [ ] Allow **80/tcp**, **443/tcp** from anywhere
-  - [ ] **Do not** expose **3001** or **8080** publicly
+  - [x] Allow **80/tcp**, **443/tcp** from anywhere (**NicType `internet`** on Alibaba)
+  - [x] **Do not** expose **3001** or **8080** publicly (SG + no public compose bind yet)
 - [ ] (Optional) Enable provider **automated backups / snapshots**
 - [ ] (Optional) CPU / disk / uptime alerts in panel
 - [ ] Hostname / tags: e.g. `tusk2-prod-01`, `env=production`
@@ -112,7 +113,7 @@
 - [x] `git clone` repo into deploy path
 - [x] `git checkout` release tag _(prod: `main` @ `d9c5823`)_
 - [x] Create **`.env`** on server (`chmod 600`) from `.env.example` + production values
-- [x] **Build** with correct `VITE_API_URL` (baked into web image); needs `apps/web/Dockerfile` ≥ `d9c5823`
+- [x] **Build** with correct `VITE_API_URL` (baked into web image); `build --no-cache web` after `.env` fix (2026-12-16)
 - [x] `docker compose --env-file .env up -d --build`
 - [x] `docker compose ps` — `api` healthy, `web` up
 - [x] Local checks on VPS:
@@ -130,7 +131,7 @@
 - [x] Certificates issued (Let’s Encrypt / Caddy auto HTTPS)
 - [x] Browser: `https://app.<domain>` loads SPA
 - [x] Browser/curl: `https://api.<domain>/health` OK
-- [ ] If `VITE_API_URL` or domains changed: **rebuild `web`** and `docker compose up -d`
+- [x] If `VITE_API_URL` or domains changed: **rebuild `web`** and `docker compose up -d` _(done — register works)_
 - [ ] (Cloudflare) Enable proxy + **Full (strict)** only after origin cert valid
 
 ---
@@ -148,7 +149,7 @@
 
 ## Phase 7 — First use & day-2 operations
 
-- [ ] Open SPA; **register** sole account (password ≥12 chars)
+- [x] Open SPA; **register** sole account (password ≥12 chars) — `https://tusk2.adillaboray.my.id` 2026-12-16
 - [ ] Login from second device/browser; sync sanity check
 - [ ] Upload task image; confirm blob + UI
 - [ ] Document update procedure: `git fetch`, checkout tag, `docker compose --env-file .env up -d --build`
@@ -327,11 +328,11 @@ Open `https://tusk2.adillaboray.my.id`, register account, test sync/images.
 
 ---
 
-## Alibaba ECS — Workbench (langkah Anda sekarang)
+## Alibaba ECS — Workbench
 
-**Sudah:** Phase 2 DNS ✅ · Phase 3–4 (compose up) 🟡 · login Workbench sebagai `root` · Ubuntu 22.04.
+**Live (2026-12-16):** DNS Netlify → Alibaba VPS → Caddy TLS → Compose → **register OK**.
 
-**Berikutnya:** Phase 5 Caddy (§D) → smoke HTTPS → Phase 6–7.
+**Open ops:** Phase 6 `smoke-compose.sh`, Phase 7 sync/gambar, Phase 8 backup, localhost-only compose ports.
 
 ### A. Security Group (panel Alibaba, sebelum TLS)
 

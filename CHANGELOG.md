@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `docs/ops/PRODUCTION-DEPLOY-CHECKLIST.md`: Netlify + Alibaba VPS runbook, progress, Docker web build pitfalls, Git `dubious ownership` / `safe.directory`
 - `scripts/ops/vps-bootstrap-ubuntu22.sh`: post-bootstrap notes for git ownership and minimum web Dockerfile commit
+- Production live: `https://tusk2.adillaboray.my.id` (first account registered 2026-12-16); `.env.example` notes for `VITE_API_URL` rebuild
+
+### Changed
+
+- `docs/planning/PROGRESS.md`: record prod VPS HTTPS deploy and checklist link
 
 ## 0.1.0 - 2026-12-11
 
