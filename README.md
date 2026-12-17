@@ -2,7 +2,7 @@
 
 Local-first, offline-capable task manager (PWA) — solo multi-device sync (topology B) with single-user accounts.
 
-**MVP status (0.1.0):** foundation + sync/media + tasks/org UI shipped. Blob upload + first-sync Automerge path verified (2026-12-11). Ops/QA logs and phase-2 work live in [PROGRESS](docs/planning/PROGRESS.md) / [NEXT_PLAN](docs/planning/NEXT_PLAN.md).  
+**MVP status (0.1.1):** foundation + sync/media + tasks/org UI shipped. Blob upload + first-sync Automerge path verified (2026-12-11). Ops/QA logs and phase-2 work live in [PROGRESS](docs/planning/PROGRESS.md) / [NEXT_PLAN](docs/planning/NEXT_PLAN.md).  
 **Release notes:** [CHANGELOG.md](CHANGELOG.md)
 
 ## Stack

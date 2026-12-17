@@ -75,11 +75,12 @@ bun ./scripts/verify-sync-matrix.mjs
 |------|----------|--------|-------|
 | 2026-12-09 | (pending manual) | — | Two-browser still manual |
 | 2026-12-11 | agent | **PASS** (automated) | verify-task-images + offline-sim + smoke (blob/CORS); first-sync adopt-client fix |
-| 2026-12-17 | agent | **PASS** (automated matrix) | `verify-sync-matrix.mjs` D1–D13 + C2/C3/C6/C7. Manual C3/C6 on production still open. C2 (both screens stay focused) remains Phase C |
+| 2026-12-17 | agent | **PASS** (automated matrix) | `verify-sync-matrix.mjs` D1–D13 + C2/C3/C6/C7 |
+| 2026-12-17 | operator | **PASS** (production, two devices) | Bundle `tusk2-sync-focus-4`. C1, C3, delete, C6 pass. C2 pass as the known limit: a desktop that stays in front does not pull (Phase C) |
 
 ## Phone edit, desktop already open
 
-Automated by `scripts/verify-sync-matrix.mjs` (2026-12-17). Manual log still required for the real two-device UI.
+Automated by `scripts/verify-sync-matrix.mjs`. Production two-device pass recorded 2026-12-17.
 
 | ID | What you do | Pass when |
 |----|-------------|-----------|

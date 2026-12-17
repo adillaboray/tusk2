@@ -2,7 +2,7 @@
 
 **Status:** Living phased backlog for work intentionally **not** in the shipped MVP product pass.  
 **Updated:** 2026-12-17 (Phase A: sync-on-focus + pagehide flush shipped; BroadcastChannel and focused live pull still open)  
-**App version:** **0.1.0** tagged MVP release (2026-12-11); next bump when cutting 0.1.1+  
+**App version:** **0.1.1** (2026-12-17). Previous tag: **0.1.0** MVP (2026-12-11).
 **Related:** [PROGRESS.md](./PROGRESS.md) · [PRD.md](./PRD.md) · [architecture.md](../designs/architecture.md) · [security.md](../designs/security.md) · [ui.md](../designs/ui.md) · [GRILL_SUMMARY.md](./GRILL_SUMMARY.md) · [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) · [PWA_QA.md](./PWA_QA.md)
 
 Use this doc when prioritizing after MVP product stories are Done. Do **not** pull phases into MVP casually — Grill + Spec Kit first for Topology C or storage/sync protocol changes.
@@ -41,7 +41,7 @@ Install / manifest / shortcut / standalone polish → **Phase D** (not MVP offli
 
 - [ ] Tab A creates task → Tab B list updates without Sync now (same profile, same origin)
 - [ ] Tab A deletes/edits → Tab B reflects after broadcast
-- [ ] Focus returning to a signed-in window converges with the server without Sync now (phone edit → switch to desktop → row matches). Listener shipped 2026-12-17; log the manual pass in ACCEPTANCE_SYNC. Automated stand-in: `verify-sync-matrix.mjs` C3/C6/C7
+- [x] Focus returning to a signed-in window converges with the server without Sync now (phone edit → switch to desktop → row matches). Production pass 2026-12-17 (C1, C3, delete, C6). A window that stays focused is still Phase C (C2)
 - [ ] That update is visible in the list; a toast or one-row highlight may explain it and must not be the only signal
 - [ ] New signed-in device shows a splash until the first adopt finishes, then the task list matches the account; creating a task during that splash is not possible
 - [ ] Splash uses `aria-busy`, one motion at most, and `prefers-reduced-motion`; offline or sync error dismisses it (no blank lock)

@@ -2,7 +2,7 @@
 
 **Elephant design doc**  
 **Status:** Living — MVP product paths shipped; see [PROGRESS.md](../planning/PROGRESS.md)  
-**Topology:** B (solo, multi-device) · **Auth:** single-user account · **App version:** 0.1.0
+**Topology:** B (solo, multi-device) · **Auth:** single-user account · **App version:** 0.1.1
 
 Related: [PRD](../planning/PRD.md) · [Security](./security.md) · [UI](./ui.md) · [Grill](../planning/GRILL_SUMMARY.md) · [NEXT_PLAN](../planning/NEXT_PLAN.md) · [SITEMAP](./SITEMAP.md)
 

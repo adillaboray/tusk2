@@ -1,7 +1,7 @@
 # Progress & Spec Compliance — Tusk2 MVP
 
 **Updated:** 2026-12-17 (sync-on-focus + shared-history merge; matrix script)  
-**Topology:** B · **Auth:** single-user account · **Version:** 0.1.0 ([CHANGELOG.md](../../CHANGELOG.md))  
+**Topology:** B · **Auth:** single-user account · **Version:** 0.1.1 ([CHANGELOG.md](../../CHANGELOG.md))  
 **Runtime:** Docker Compose dev validated (`./scripts/smoke-compose.sh` PASS; includes blob PUT/GET + CORS `x-file-name`)  
 **Production:** `https://tusk2.adillaboray.my.id` + `https://tusk2-api.adillaboray.my.id` (Alibaba ECS, Caddy, Netlify DNS for subdomains) — [PRODUCTION-DEPLOY-CHECKLIST.md](../ops/PRODUCTION-DEPLOY-CHECKLIST.md)
 

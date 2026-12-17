@@ -10,7 +10,7 @@ description: Loads Tusk2 project context, locked MVP decisions, and doc map. Use
 - Topology **B**: solo user, multi-device CRDT sync
 - Auth: **single-user** email + password; access **JWT** + opaque **refresh** (hashed server-side); devices bound to account; tokens in IndexedDB for SPA MVP
 - No topology C (workspaces/roles/invites) in MVP
-- App version **0.1.0** (`packages/shared` `APP_VERSION`)
+- App version **0.1.1** (`packages/shared` `APP_VERSION`)
 - MVP product stories (foundation + sync/media + tasks/org UI) are **shipped**; blob CORS + first-sync adopt-client verified 2026-12-11; remaining = ops/QA + [NEXT_PLAN.md](../../../docs/planning/NEXT_PLAN.md)
 
 ## Read first

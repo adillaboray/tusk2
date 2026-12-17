@@ -7,11 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## 0.1.1 - 2026-12-17
+
+Patch for multi-device sync. Product version: `APP_VERSION` in `packages/shared`.
+
 ### Fixes
 
 - `apps/web/Dockerfile`: copy `tsconfig.base.json` and `bun.lockb`; use Debian Bun image for prod web build (Tailwind oxide on Alpine musl failed)
 - Multi-device: a second browser with an empty Automerge doc adopts the server document instead of merging independent roots (that merge drops tasks ~50%)
 - Multi-device: shared Automerge history always merges, so a delete or a field edit is not discarded because the live-task count dropped or the other device had more tasks. Overlapping pushes take a write lock. Returning to a hidden window pulls; hiding the page flushes a pending sync. A window that stays focused still waits for Phase C.
+- Production two-device pass (2026-12-17, bundle `tusk2-sync-focus-4`): a desktop edit reaches a reopened phone; a phone edit and a delete reach a desktop that was hidden and shown again; a phone save locked before the chip is synced still arrives after the phone is opened
 
 ### Documentation
 
@@ -24,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/planning/PROGRESS.md`: record prod VPS HTTPS deploy and checklist link
 - PWA Scenario A manual PASS on prod (2026-12-16); auth offline UX improvement deferred to `NEXT_PLAN` Phase D
 - Phase A: first-sync splash while a new device quietly adopts the server document (not implemented)
-- Phase A: sync-on-focus so a phone edit shows on the desktop without Sync now; toast or row highlight is secondary. Live refresh while both screens stay open stays in Phase C
+- Phase A sync-on-focus shipped. Toast or row highlight is still optional. Live refresh while both screens stay open stays in Phase C
 
 ## 0.1.0 - 2026-12-11
 
