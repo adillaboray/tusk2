@@ -1,7 +1,9 @@
 import * as Automerge from "@automerge/automerge";
 import type { AttachmentMeta, TaskProjection, TaskStatus, TaskUpsert } from "@tusk2/shared";
+import { resolveDoc } from "@tusk2/shared/doc-merge";
 import { get, set } from "idb-keyval";
 import { removePendingBlob } from "./blobs";
+import { applyTaskUpsert, rehydrateMissingTasks } from "./task-doc";
 import {
   deleteLocalCategory,
   deleteLocalTag,
@@ -90,34 +92,9 @@ export async function ensureDocIncludesLocalTasks() {
     sortBy: "updatedAt",
     sortDir: "desc",
   });
-  const missing = items.filter((task) => {
-    const current = doc.tasks?.[task.id];
-    return !current || current.deleted;
-  });
-  if (missing.length === 0) return;
-
-  doc = Automerge.change(doc, (d) => {
-    if (!d.tasks) d.tasks = {};
-    for (const task of missing) {
-      d.tasks[task.id] = {
-        title: task.title,
-        description: task.description ?? "",
-        status: task.status,
-        progress: task.progress ?? null,
-        categoryId: task.categoryId ?? null,
-        tagIds: [...(task.tagIds ?? [])],
-        attachments: [...(task.attachments ?? [])].map((a) => ({
-          hash: a.hash,
-          name: a.name,
-          mime: a.mime,
-          size: a.size,
-        })),
-        createdAt: task.createdAt,
-        updatedAt: task.updatedAt,
-        deleted: false,
-      };
-    }
-  });
+  const next = rehydrateMissingTasks(doc, items);
+  if (next === doc) return;
+  doc = next;
   await persistDoc();
 }
 
@@ -170,34 +147,15 @@ export function exportDocBytes(): Uint8Array {
   return Automerge.save(doc);
 }
 
-function isVirginDoc(value: Automerge.Doc<DocShape>): boolean {
-  return Automerge.getAllChanges(value).length <= 1;
-}
-
-function liveTaskCount(value: Automerge.Doc<DocShape>): number {
-  return Object.values(value.tasks ?? {}).filter((t) => t && !t.deleted).length;
-}
-
 /** Marker kept in the production bundle so a deploy can be verified. */
-export const SYNC_WIRE = "tusk2-sync-adopt-3";
+export const SYNC_WIRE = "tusk2-sync-focus-4";
 
 /** Merge remote hub doc, persist, reproject — SyncEngine only. */
 export async function importMergedRemote(remoteBytes: Uint8Array) {
   const remote = Automerge.load<DocShape>(remoteBytes);
-  const localLive = liveTaskCount(doc);
-  const remoteLive = liveTaskCount(remote);
-  if (isVirginDoc(doc) || remoteLive > localLive) {
-    // New or empty device: take the server doc. Merging a separate Automerge root drops tasks.
-    doc = remote;
-  } else {
-    const merged = Automerge.merge(doc, remote);
-    const best = Math.max(localLive, remoteLive);
-    if (liveTaskCount(merged) < best) {
-      doc = remoteLive >= localLive ? remote : doc;
-    } else {
-      doc = merged;
-    }
-  }
+  // Tie breaks toward the hub so a forked device converges. Shared history merges,
+  // so a peer with more tasks does not discard local field edits.
+  doc = resolveDoc(doc, remote, "remote").doc;
   (globalThis as { __TUSK2_SYNC__?: string }).__TUSK2_SYNC__ = SYNC_WIRE;
   await persistDoc();
   await projectAll();
@@ -216,53 +174,22 @@ function markLocalPending(opts?: { deferSync?: boolean }) {
 export async function upsertTask(input: TaskUpsert): Promise<TaskProjection> {
   const now = new Date().toISOString();
   const id = input.id ?? crypto.randomUUID();
-  const existing = doc.tasks[id];
-  const title = String(input.title ?? "").trim();
-  if (!title) throw new Error("Title is required");
-
-  const description = String(input.description ?? "");
-  const status = (input.status ?? "todo") as TaskStatus;
-  const progress = input.progress == null ? null : Number(input.progress);
-  const categoryId = input.categoryId ?? null;
-  const tagIds = [...(input.tagIds ?? [])].filter(Boolean);
-  const attachments = [...(input.attachments ?? [])].map((a) => ({
-    hash: a.hash,
-    name: a.name,
-    mime: a.mime,
-    size: a.size,
-  }));
-  const createdAt = existing?.createdAt ?? now;
-
-  // Mutate field-by-field inside the change callback (Automerge-safe; no `undefined`).
-  doc = Automerge.change(doc, (d) => {
-    if (!d.tasks) d.tasks = {};
-    d.tasks[id] = {
-      title,
-      description,
-      status,
-      progress: Number.isFinite(progress as number) ? (progress as number) : null,
-      categoryId,
-      tagIds,
-      attachments,
-      createdAt,
-      updatedAt: now,
-      deleted: false,
-    };
-  });
-
+  doc = applyTaskUpsert(doc, input, now, id);
   await persistDoc();
 
+  const saved = doc.tasks[id];
+  if (!saved) throw new Error("Task missing after write");
   const projection: TaskProjection = {
     id,
-    title,
-    description,
-    status,
-    progress: Number.isFinite(progress as number) ? (progress as number) : null,
-    categoryId,
-    tagIds,
-    attachments,
-    createdAt,
-    updatedAt: now,
+    title: saved.title,
+    description: saved.description,
+    status: saved.status,
+    progress: saved.progress,
+    categoryId: saved.categoryId,
+    tagIds: [...saved.tagIds],
+    attachments: [...saved.attachments],
+    createdAt: saved.createdAt,
+    updatedAt: saved.updatedAt,
   };
   await upsertLocalTask(projection);
   // Status/emit now; defer hub schedule so UI can close immediately (C1).

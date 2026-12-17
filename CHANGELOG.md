@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `apps/web/Dockerfile`: copy `tsconfig.base.json` and `bun.lockb`; use Debian Bun image for prod web build (Tailwind oxide on Alpine musl failed)
 - Multi-device: a second browser with an empty Automerge doc adopts the server document instead of merging independent roots (that merge drops tasks ~50%)
+- Multi-device: shared Automerge history always merges, so a delete or a field edit is not discarded because the live-task count dropped or the other device had more tasks. Overlapping pushes take a write lock. Returning to a hidden window pulls; hiding the page flushes a pending sync. A window that stays focused still waits for Phase C.
 
 ### Documentation
 

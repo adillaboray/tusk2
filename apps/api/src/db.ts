@@ -9,6 +9,8 @@ mkdirSync(env.BLOB_PATH, { recursive: true });
 export const db = new Database(env.DATABASE_PATH, { create: true });
 db.exec("PRAGMA journal_mode = WAL;");
 db.exec("PRAGMA foreign_keys = ON;");
+// Second sync writer waits instead of failing or reading a stale doc mid-merge.
+db.exec("PRAGMA busy_timeout = 5000;");
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS users (

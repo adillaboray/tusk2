@@ -31,7 +31,7 @@ Proves Automerge + IndexedDB + sync chip, **without** installing the app.
 3. Create / edit / delete a task → list updates (local projections).
 4. Sync chip → `offline`; **Sync now** must **not** flip to false `synced`.
 5. Signed out + offline: local CRUD still works.
-6. Signed in + offline: local CRUD works; go online → sync (or wait for `online` → `syncNow`).
+6. Signed in + offline: local CRUD works; go online → sync (or wait for `online` → `syncNow`). Hiding the page flushes a `pending` or `error` sync. Showing it again pulls.
 7. Optional hard refresh while online: UI must not stay blank if IDB init fails (toast only).
 
 ### Offline images (contract)

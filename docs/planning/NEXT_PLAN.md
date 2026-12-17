@@ -1,7 +1,7 @@
 # Next plan — post-MVP / phase-2
 
 **Status:** Living phased backlog for work intentionally **not** in the shipped MVP product pass.  
-**Updated:** 2026-12-16 (Phase A: first-sync splash gate for a new device)  
+**Updated:** 2026-12-17 (Phase A: sync-on-focus + pagehide flush shipped; BroadcastChannel and focused live pull still open)  
 **App version:** **0.1.0** tagged MVP release (2026-12-11); next bump when cutting 0.1.1+  
 **Related:** [PROGRESS.md](./PROGRESS.md) · [PRD.md](./PRD.md) · [architecture.md](../designs/architecture.md) · [security.md](../designs/security.md) · [ui.md](../designs/ui.md) · [GRILL_SUMMARY.md](./GRILL_SUMMARY.md) · [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) · [PWA_QA.md](./PWA_QA.md)
 
@@ -27,13 +27,13 @@ Install / manifest / shortcut / standalone polish → **Phase D** (not MVP offli
 ## Phase A — FE local freshness (highest user pain)
 
 **Side:** Frontend (`apps/web`)  
-**Why:** Each tab has its own in-memory Automerge, and each device only pulls on boot, `online`, or **Sync now**. A save on the phone does not update an already-open desktop until that pull runs.
+**Why:** Each tab has its own in-memory Automerge. Sync-on-focus now pulls when a signed-in window is shown again, and flushes a pending edit when the page hides. A save on the phone still does not update a desktop that never leaves the foreground (Phase C). Two tabs in one browser still need BroadcastChannel.
 
 | Work | Detail | Primary files |
 |------|--------|----------------|
 | BroadcastChannel | After local write / successful sync: `BroadcastChannel("tusk2")` `{ type: "store-changed" }`. Peers rehydrate Automerge from IndexedDB **or** refresh projections + `emit()`. | `apps/web/src/lib/crdt-store.ts`, list subscribers |
 | Soft toast | After a quiet pull or another tab changes the list, one non-blocking toast (for example “Task updated”). The row must already show the new data. Optional single-row highlight, one motion, skipped when `prefers-reduced-motion`. Toast that only says “click Sync” is not enough. | toast consumers, task row |
-| Sync-on-focus | `visibilitychange` → visible + online + signed-in → quiet `syncNow()`. Covers returning to the desktop after a phone edit: the list updates with no Sync click. Does **not** push into a window that stays focused the whole time (both screens open). | `sync-engine.ts` / app shell |
+| Sync-on-focus | **Shipped 2026-12-17.** `visibilitychange` visible and `pageshow` → quiet `syncNow()`. Hidden and `pagehide` flush when status is `pending` or `error`. Does **not** update a window that stays focused (both screens open) — that remains Phase C. | `apps/web/src/lib/sync-lifecycle.ts` |
 | First-sync gate | Splash only while a **signed-in, online, virgin** device adopts the server doc. Background `syncNow` stays quiet. Dismiss on `synced`, on `error`/`offline`, or after a short timeout so boot never stays blank. Do **not** block later edits or signed-out local CRUD. | `apps/web/src/main.tsx`, shell overlay; reuse `skeleton` from the allow-list |
 | Docs | Tick acceptance when done | ACCEPTANCE_SYNC, PWA_QA, PROGRESS |
 
@@ -41,7 +41,7 @@ Install / manifest / shortcut / standalone polish → **Phase D** (not MVP offli
 
 - [ ] Tab A creates task → Tab B list updates without Sync now (same profile, same origin)
 - [ ] Tab A deletes/edits → Tab B reflects after broadcast
-- [ ] Focus returning to a signed-in window converges with the server without Sync now (phone edit → switch to desktop → row matches)
+- [ ] Focus returning to a signed-in window converges with the server without Sync now (phone edit → switch to desktop → row matches). Listener shipped 2026-12-17; log the manual pass in ACCEPTANCE_SYNC. Automated stand-in: `verify-sync-matrix.mjs` C3/C6/C7
 - [ ] That update is visible in the list; a toast or one-row highlight may explain it and must not be the only signal
 - [ ] New signed-in device shows a splash until the first adopt finishes, then the task list matches the account; creating a task during that splash is not possible
 - [ ] Splash uses `aria-busy`, one motion at most, and `prefers-reduced-motion`; offline or sync error dismisses it (no blank lock)

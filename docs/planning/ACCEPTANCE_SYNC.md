@@ -56,6 +56,7 @@ Run against a healthy Compose stack (does **not** replace the two-browser table 
 ```bash
 bun ./scripts/verify-task-images.mjs
 bun ./scripts/verify-offline-client-sim.mjs
+bun ./scripts/verify-sync-matrix.mjs
 ./scripts/smoke-compose.sh   # includes PUT/GET /blobs/:hash + CORS x-file-name
 ```
 
@@ -63,6 +64,7 @@ bun ./scripts/verify-offline-client-sim.mjs
 |--------|--------|
 | `verify-task-images.mjs` | Create/update/delete with attachments; meta-before-bytes offline-sim; blob row+file; CORS |
 | `verify-offline-client-sim.mjs` | Pending IDB-style queue → flush → sync; offline delete clears pending |
+| `verify-sync-matrix.mjs` | D1–D13 merge, delete, concurrent fields, hub write lock; C2/C3/C6/C7 focus lifecycle (no browser) |
 | `smoke-compose.sh` | Health, auth, tasks.list, web, blob upload/download, CORS allow-headers |
 
 **Server note (2026-12-11):** first `sync.pushPull` for a user **adopts** the client Automerge doc (does not merge with a virgin `Automerge.from()` empty doc). Shared-history merges remain for later syncs.
@@ -73,6 +75,21 @@ bun ./scripts/verify-offline-client-sim.mjs
 |------|----------|--------|-------|
 | 2026-12-09 | (pending manual) | — | Two-browser still manual |
 | 2026-12-11 | agent | **PASS** (automated) | verify-task-images + offline-sim + smoke (blob/CORS); first-sync adopt-client fix |
+| 2026-12-17 | agent | **PASS** (automated matrix) | `verify-sync-matrix.mjs` D1–D13 + C2/C3/C6/C7. Manual C3/C6 on production still open. C2 (both screens stay focused) remains Phase C |
+
+## Phone edit, desktop already open
+
+Automated by `scripts/verify-sync-matrix.mjs` (2026-12-17). Manual log still required for the real two-device UI.
+
+| ID | What you do | Pass when |
+|----|-------------|-----------|
+| C1 | Edit on desktop until the chip is `synced`, then cold-open the phone | Phone shows the edit after boot sync |
+| C3 | Edit on the phone until `synced`, leave the desktop, then focus that window again | Desktop list matches without Sync now |
+| C5 | Same edit, then **Sync now** on the desktop | Row matches. If it does not, the push or the merge failed, not the focus listener |
+| C6 | Save on the phone and lock it before the chip leaves `pending` | After the phone is opened again, the hub has the edit and the desktop can pull it |
+| C2 | Both screens stay in the foreground the whole time | **Still open** (Phase C). The desktop does not pull until it blurs, reloads, or you press Sync now |
+
+On both devices `globalThis.__TUSK2_SYNC__` must be `tusk2-sync-focus-4` before judging a production deploy. A tab left open across the deploy is still running the previous bundle.
 
 ## Same-browser two tabs (known MVP limit)
 

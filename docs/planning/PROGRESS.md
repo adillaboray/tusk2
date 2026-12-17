@@ -1,6 +1,6 @@
 # Progress & Spec Compliance — Tusk2 MVP
 
-**Updated:** 2026-12-16 (production VPS HTTPS deploy; first prod account registered)  
+**Updated:** 2026-12-17 (sync-on-focus + shared-history merge; matrix script)  
 **Topology:** B · **Auth:** single-user account · **Version:** 0.1.0 ([CHANGELOG.md](../../CHANGELOG.md))  
 **Runtime:** Docker Compose dev validated (`./scripts/smoke-compose.sh` PASS; includes blob PUT/GET + CORS `x-file-name`)  
 **Production:** `https://tusk2.adillaboray.my.id` + `https://tusk2-api.adillaboray.my.id` (Alibaba ECS, Caddy, Netlify DNS for subdomains) — [PRODUCTION-DEPLOY-CHECKLIST.md](../ops/PRODUCTION-DEPLOY-CHECKLIST.md)
@@ -42,7 +42,7 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | PWA offline QA notes | **Done** ([PWA_QA.md](./PWA_QA.md) Scenario A/B; install/manifest → NEXT_PLAN Phase D) |
 | Docker Compose (dev) + smoke | Done |
 | Multi-tab live list (BroadcastChannel) | **Deferred** → NEXT_PLAN Phase A |
-| Sync-on-focus / quiet pull | **Deferred** → NEXT_PLAN Phase A |
+| Sync-on-focus / quiet pull | **Shipped** (visibility + pageshow pull, pagehide flush). Side-by-side while focused and BroadcastChannel still open |
 | Auth hardening (rate limits, CSP, password change) | **Deferred** → NEXT_PLAN Phase B |
 | Client SQLite/OPFS | **Deferred** → NEXT_PLAN Phase C |
 | WS / Automerge sync-protocol | **Deferred** → NEXT_PLAN Phase C |
@@ -113,7 +113,7 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | Client wa-sqlite / OPFS SQLite | IndexedDB projections | Deferred — [NEXT_PLAN.md](./NEXT_PLAN.md) |
 | Nested `filters` object in list query | Flat scalars | OpenAPI GET compatibility |
 | Automerge sync protocol / WS | HTTP base64 full-doc merge; **first sync = adopt client** (never merge virgin `from()` empty) | Deferred WS — NEXT_PLAN |
-| Live multi-tab table updates | Boot + `online` + Sync now (no cross-tab) | Deferred — NEXT_PLAN Phase A |
+| Live multi-tab table updates | Boot + `online` + Sync now + sync-on-focus. No cross-tab broadcast. No pull while the window stays focused | BroadcastChannel still Phase A; focused live pull is Phase C |
 | HttpOnly refresh cookie | Access+refresh in IndexedDB | Simpler SPA; XSS remains critical (CSP next) |
 | Hono vs Bun.serve | **Hono** on Bun | Locked |
 
@@ -141,6 +141,7 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | `scripts/smoke-compose.sh` | **Done** (+ blob PUT/GET + CORS `x-file-name`) |
 | `scripts/verify-task-images.mjs` | **Done** — create/update/delete + offline-sim blob flush |
 | `scripts/verify-offline-client-sim.mjs` | **Done** — pending queue → reconnect flush → sync |
+| `scripts/verify-sync-matrix.mjs` | **Done** — D1–D13 merge/delete/race + C2/C3/C6/C7 focus lifecycle |
 | `docker-compose.yml` prod-like images | **Deployed** 2026-12-16 (`tusk2*.adillaboray.my.id`); prod `smoke-compose.sh` optional |
 | API `GET /` docs index | **Done** |
 
@@ -161,7 +162,7 @@ Execution order: **A → B → D (as capacity) → C → E**
 
 | Phase | Focus |
 |-------|--------|
-| **A** FE | BroadcastChannel multi-tab + sync-on-focus |
+| **A** FE | BroadcastChannel still open. Sync-on-focus + pagehide flush shipped |
 | **B** BE (+ FE auth) | Rate limits, CSP/headers, password change, per-device revoke |
 | **C** BE+FE | Incremental/WS sync, tombstone GC, optional OPFS SQLite |
 | **D** FE | Migrate `@tusk2/ui` → shell UI; TanStack; PWA install; adapted PRPL; client WebP worker (Organize CRUD shipped) |

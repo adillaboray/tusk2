@@ -43,7 +43,19 @@ description: Enforces Tusk2 local-first rules for Automerge CRDT, projections, o
 
 - First sync for a user: **adopt** client Automerge bytes — never merge with a virgin `Automerge.from()` empty doc (drops tasks).
 - A **new device** with no local edits must **adopt the server doc** (do not merge its virgin root). Same on the client when importing the hub reply.
-- Later syncs: `Automerge.merge` only when both sides have real edits; if a merge would drop live tasks, keep the richer doc.
+- **Shared change history always `Automerge.merge`.** A lower live-task count is a delete, not a failed merge. Do not pick a winner by task count when any change hash is shared.
+- **Independent roots** (no shared change hash): do not merge. Keep the richer doc. On a tie the hub keeps its doc and the importing device adopts the hub reply (`resolveDoc` tie).
+- `mergeClientDoc` holds `BEGIN IMMEDIATE` across read-merge-save. `PRAGMA busy_timeout` is set so the second writer waits.
+- `rehydrateMissingTasks` / `ensureDocIncludesLocalTasks` insert projection rows whose ids are **absent**. A `deleted` tombstone must not be cleared.
+- Task edits assign changed fields only. Replacing the whole task object makes concurrent fields last-writer-wins.
+
+## Sync (client triggers)
+
+- Boot, `online`, local write, **Sync now**
+- `visibilitychange` → visible, and `pageshow`: quiet `syncNow` (sync-on-focus)
+- `visibilitychange` → hidden, and `pagehide`: `syncNow` only when status is `pending` or `error` (flush before the phone freezes)
+- A window that **stays focused** does not pull. Live refresh beside an open peer is Phase C, not a hole in sync-on-focus
+- Verify: `bun ./scripts/verify-sync-matrix.mjs` (D1–D13 data plane, C2/C3/C6/C7 lifecycle). Bundle marker `SYNC_WIRE` = `tusk2-sync-focus-4`
 
 ## UX
 
@@ -54,11 +66,12 @@ description: Enforces Tusk2 local-first rules for Automerge CRDT, projections, o
 
 See [docs/planning/NEXT_PLAN.md](../../../docs/planning/NEXT_PLAN.md):
 
-- Multi-tab BroadcastChannel + IDB rehydrate; sync-on-focus (quiet pull when the window returns; list updates, optional toast/row highlight). Live refresh while the window stays focused → Phase C
+- Multi-tab BroadcastChannel + IDB rehydrate. Sync-on-focus and pagehide flush are shipped; optional toast/row highlight is not
+- Live pull while the window stays focused → Phase C
 - First-sync splash (Phase A): block create/edit only while a virgin signed-in device adopts the server doc; later sync stays non-blocking
-- Client OPFS/SQLite, WS sync-protocol, Topology C, Shadcn sprawl  
+- Client OPFS/SQLite, WS sync-protocol, Topology C, Shadcn sprawl
 
-**Note:** Two tabs requiring Sync now today is expected MVP behavior, not a CRDT bug.
+**Note:** Two tabs in one browser still need Sync now or a reload. That is the missing BroadcastChannel, not a CRDT bug.
 
 ## Anti-patterns
 
@@ -69,4 +82,6 @@ See [docs/planning/NEXT_PLAN.md](../../../docs/planning/NEXT_PLAN.md):
 - Importing `sql.js` default ESM under Vite without a proven loader
 - Preferring server `tasks.list` over local projections when online (online-first regression)
 - First-sync `merge(Automerge.from(empty), clientDoc)` — use adopt-client instead
+- Choosing a merge winner by live-task count when the documents share history (drops deletes and concurrent fields)
+- Rehydrating a projection row over a `deleted` tombstone
 - Omitting `x-file-name` from API CORS `allowHeaders` (browser PUT never reaches `blobs`)

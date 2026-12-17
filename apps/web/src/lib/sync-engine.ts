@@ -1,10 +1,12 @@
 import {
   ensureDocIncludesLocalTasks,
   exportDocBytes,
+  getSyncStatus,
   importMergedRemote,
   setSyncRequestHandler,
   setSyncStatus,
 } from "./doc-store";
+import { bindSyncLifecycle } from "./sync-lifecycle";
 
 export type SyncEnginePorts = {
   getOnline: () => boolean;
@@ -111,5 +113,24 @@ export function initSyncEngine(next: SyncEnginePorts) {
       void syncNow();
     });
     window.addEventListener("offline", () => setSyncStatus("offline"));
+    bindSyncLifecycle(
+      document,
+      window,
+      {
+        setTimeout: (fn, ms) => window.setTimeout(fn, ms),
+        clearTimeout: (id) => {
+          window.clearTimeout(id as number);
+        },
+      },
+      {
+        pull: () => {
+          void syncNow();
+        },
+        flush: () => {
+          const status = getSyncStatus();
+          if (status === "pending" || status === "error") void syncNow();
+        },
+      },
+    );
   }
 }

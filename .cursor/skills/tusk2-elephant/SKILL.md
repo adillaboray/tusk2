@@ -17,7 +17,7 @@ description: Loads Tusk2 project context, locked MVP decisions, and doc map. Use
 
 1. [docs/planning/PROGRESS.md](../../../docs/planning/PROGRESS.md) — what is Done / open
 2. [docs/planning/NEXT_PLAN.md](../../../docs/planning/NEXT_PLAN.md) — **phased BE/FE backlog** `A → B → D → C → E` (do not pull into MVP casually)
-   - **A FE:** BroadcastChannel multi-tab + sync-on-focus  
+   - **A FE:** BroadcastChannel still open. Sync-on-focus + pagehide flush shipped (`apps/web/src/lib/sync-lifecycle.ts`). A window that stays focused is Phase C  
    - **B BE (+ FE auth):** rate limits, CSP/headers, password change, per-device revoke  
    - **C BE+FE:** incremental/WS sync, tombstone GC, optional OPFS SQLite  
    - **D FE:** migrate `@tusk2/ui` → shell UI; TanStack; PWA install; adapted PRPL; client WebP worker (Organize CRUD shipped)  
@@ -50,7 +50,7 @@ description: Loads Tusk2 project context, locked MVP decisions, and doc map. Use
 - First sync adopts client Automerge doc (never merge virgin empty `from()`)
 - One Zod source → tRPC + OpenAPI
 - Keep PROGRESS.md updated when shipping features
-- Verify scripts: `smoke-compose.sh`, `verify-task-images.mjs`, `verify-offline-client-sim.mjs`
+- Verify scripts: `smoke-compose.sh`, `verify-task-images.mjs`, `verify-offline-client-sim.mjs`, `verify-sync-matrix.mjs`
 - UI changes follow [ui.md](../../../docs/designs/ui.md) + curated allow-list (no component sprawl)
 - Phase-2 work tracks to NEXT_PLAN phases — not silent MVP scope creep
 

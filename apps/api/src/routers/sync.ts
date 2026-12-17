@@ -1,6 +1,6 @@
 import { syncPushPullInputSchema, syncPushPullOutputSchema } from "@tusk2/shared";
 import { Buffer } from "node:buffer";
-import { mergeClientDoc } from "../sync";
+import { MAX_SYNC_BYTES, mergeClientDoc } from "../sync";
 import { protectedProcedure, router } from "../trpc";
 
 export const syncRouter = router({
@@ -10,7 +10,7 @@ export const syncRouter = router({
     .output(syncPushPullOutputSchema)
     .mutation(({ ctx, input }) => {
       const clientBytes = new Uint8Array(Buffer.from(input.messageBase64, "base64"));
-      if (clientBytes.byteLength > 5_000_000) {
+      if (clientBytes.byteLength > MAX_SYNC_BYTES) {
         throw new Error("Sync payload too large");
       }
       const merged = mergeClientDoc(ctx.userId, clientBytes);

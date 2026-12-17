@@ -7,6 +7,7 @@
     "dev:api": "bun run --filter @tusk2/api dev",
     "dev:web": "bun run --filter @tusk2/web dev",
     "build": "bun run --filter @tusk2/shared build && bun run --filter @tusk2/ui build && bun run --filter @tusk2/api build && bun run --filter @tusk2/web build",
-    "typecheck": "bun run --filter '*' typecheck"
+    "typecheck": "bun run --filter '*' typecheck",
+    "verify:sync-matrix": "bun ./scripts/verify-sync-matrix.mjs"
   }
 }

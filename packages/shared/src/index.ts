@@ -5,3 +5,4 @@ export * from "./schemas/datatable";
 export * from "./schemas/blob";
 export * from "./schemas/sync";
 export * from "./constants";
+export * from "./doc-choice";

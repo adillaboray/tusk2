@@ -63,6 +63,14 @@ export function deleteTaskProjection(userId: string, taskId: string) {
   db.prepare("DELETE FROM task_projections WHERE user_id = ? AND id = ?").run(userId, taskId);
 }
 
+export function deleteTagProjection(userId: string, id: string) {
+  db.prepare("DELETE FROM tag_projections WHERE user_id = ? AND id = ?").run(userId, id);
+}
+
+export function deleteCategoryProjection(userId: string, id: string) {
+  db.prepare("DELETE FROM category_projections WHERE user_id = ? AND id = ?").run(userId, id);
+}
+
 export function upsertTagProjection(userId: string, id: string, name: string, color?: string) {
   db.prepare(
     `INSERT INTO tag_projections (id, user_id, name, color) VALUES (?, ?, ?, ?)

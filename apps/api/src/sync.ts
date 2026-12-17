@@ -1,12 +1,18 @@
 import * as Automerge from "@automerge/automerge";
 import type { TaskProjection } from "@tusk2/shared";
 import { db } from "./db";
+import { isVirginDoc, resolveDoc } from "@tusk2/shared/doc-merge";
+import { hashId, logger } from "./logger";
 import {
+  deleteCategoryProjection,
+  deleteTagProjection,
   deleteTaskProjection,
   upsertCategoryProjection,
   upsertTagProjection,
   upsertTaskProjection,
 } from "./projections";
+
+export const MAX_SYNC_BYTES = 5_000_000;
 
 type DocShape = {
   tasks: Record<
@@ -32,15 +38,6 @@ function emptyDoc(): Automerge.Doc<DocShape> {
   return Automerge.from<DocShape>({ tasks: {}, tags: {}, categories: {} });
 }
 
-/** `Automerge.from()` with no user edits — one initial change. */
-function isVirginDoc(doc: Automerge.Doc<DocShape>): boolean {
-  return Automerge.getAllChanges(doc).length <= 1;
-}
-
-function liveTaskCount(doc: Automerge.Doc<DocShape>): number {
-  return Object.values(doc.tasks ?? {}).filter((t) => t && !t.deleted).length;
-}
-
 export function loadUserDoc(userId: string): Automerge.Doc<DocShape> {
   const row = db.prepare("SELECT doc_bytes FROM sync_docs WHERE user_id = ?").get(userId) as
     | { doc_bytes: Uint8Array | Buffer }
@@ -61,11 +58,17 @@ export function saveUserDoc(userId: string, doc: Automerge.Doc<DocShape>) {
 
 export function projectDoc(userId: string, doc: Automerge.Doc<DocShape>) {
   for (const [id, tag] of Object.entries(doc.tags ?? {})) {
-    if (tag.deleted) continue;
+    if (tag.deleted) {
+      deleteTagProjection(userId, id);
+      continue;
+    }
     upsertTagProjection(userId, id, tag.name, tag.color);
   }
   for (const [id, cat] of Object.entries(doc.categories ?? {})) {
-    if (cat.deleted) continue;
+    if (cat.deleted) {
+      deleteCategoryProjection(userId, id);
+      continue;
+    }
     upsertCategoryProjection(userId, id, cat.name);
   }
   for (const [id, task] of Object.entries(doc.tasks ?? {})) {
@@ -96,6 +99,27 @@ export function projectDoc(userId: string, doc: Automerge.Doc<DocShape>) {
 
 /** Apply a full Automerge document binary from the client (MVP merge). */
 export function mergeClientDoc(userId: string, clientBytes: Uint8Array): Uint8Array {
+  if (clientBytes.byteLength > MAX_SYNC_BYTES) {
+    throw new Error("Sync payload too large");
+  }
+  // Hold the write lock across read-merge-save so two devices cannot each
+  // merge against the same snapshot and have the later write drop the earlier one.
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const saved = mergeClientDocLocked(userId, clientBytes);
+    db.exec("COMMIT");
+    return saved;
+  } catch (err) {
+    try {
+      db.exec("ROLLBACK");
+    } catch {
+      // The transaction was already closed.
+    }
+    throw err;
+  }
+}
+
+function mergeClientDocLocked(userId: string, clientBytes: Uint8Array): Uint8Array {
   const clientDoc = Automerge.load<DocShape>(clientBytes);
   const row = db.prepare("SELECT doc_bytes FROM sync_docs WHERE user_id = ?").get(userId) as
     | { doc_bytes: Uint8Array | Buffer }
@@ -110,23 +134,16 @@ export function mergeClientDoc(userId: string, clientBytes: Uint8Array): Uint8Ar
 
   const bytes = row.doc_bytes instanceof Uint8Array ? row.doc_bytes : new Uint8Array(row.doc_bytes);
   const serverDoc = Automerge.load<DocShape>(bytes);
-
-  // Another device with no local edits, or an empty doc from a bad earlier merge,
-  // must receive the server doc — not merge a separate Automerge root.
-  if (isVirginDoc(clientDoc) || (liveTaskCount(clientDoc) === 0 && liveTaskCount(serverDoc) > 0)) {
-    return bytes;
+  const resolved = resolveDoc(serverDoc, clientDoc, "local");
+  if (!resolved.sharedHistory && !isVirginDoc(clientDoc)) {
+    logger.warn({
+      msg: "sync_independent_history",
+      userId: hashId(userId),
+      choice: resolved.choice,
+    });
   }
+  if (resolved.doc === serverDoc) return bytes;
 
-  const merged = Automerge.merge(serverDoc, clientDoc);
-  const mergedLive = liveTaskCount(merged);
-  const bestLive = Math.max(liveTaskCount(serverDoc), liveTaskCount(clientDoc));
-  // Independent histories can drop every task. Keep the richer doc instead of a lossy merge.
-  if (mergedLive < bestLive) {
-    const winner = liveTaskCount(clientDoc) >= liveTaskCount(serverDoc) ? clientDoc : serverDoc;
-    saveUserDoc(userId, winner);
-    return Automerge.save(winner);
-  }
-
-  saveUserDoc(userId, merged);
-  return Automerge.save(merged);
+  saveUserDoc(userId, resolved.doc);
+  return Automerge.save(resolved.doc);
 }

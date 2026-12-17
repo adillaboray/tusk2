@@ -107,8 +107,9 @@ docs/
 - **First sync:** if no `sync_docs` row, persist client bytes as-is. Do **not** `Automerge.merge` with a virgin `Automerge.from({tasks:{},…})` — independent empty roots can drop client tasks (~50% flake). Shared-history merge after that is reliable.
 - UI status: `synced` | `pending` | `error` | `offline` (shell SyncChip).
 - **Client modules:** **DocStore** (`doc-store.ts`) owns Automerge + local projections + status bus; **SyncEngine** (`sync-engine.ts`) owns hub I/O via injected ports (token, blob flush, pushPull, notifyError). `crdt-store.ts` is a thin re-export façade for UI imports. See [GLOSSARY.md](../GLOSSARY.md).
-- **Client triggers today:** app boot sync when signed in; `window` `online` → `syncNow`; manual **Sync now**; local mutate → `schedule()`. `syncNow` order: `flushPendingBlobUploads()` → `pushPull` → merge/reproject.
-- **Multi-tab (same browser):** each tab holds its own in-memory Automerge + `subscribeStore`; other tabs do **not** auto-refresh until Sync now / reload. Live cross-tab updates = NEXT_PLAN **Phase A** (BroadcastChannel + sync-on-focus).
+- **Client triggers:** app boot sync when signed in; `window` `online` → `syncNow`; manual **Sync now**; local mutate → `schedule()`. `visibilitychange` to visible and `pageshow` queue a quiet pull. `visibilitychange` to hidden and `pagehide` flush when status is `pending` or `error`. A window that stays focused does not pull (NEXT_PLAN Phase C). `syncNow` order: `flushPendingBlobUploads()` → `pushPull` → merge/reproject.
+- **Merge:** shared change history always merges (deletes included). Independent Automerge roots are not merged; the richer doc is kept, and a tie keeps the hub. `BEGIN IMMEDIATE` wraps read-merge-save.
+- **Multi-tab (same browser):** each tab holds its own in-memory Automerge + `subscribeStore`; other tabs do **not** auto-refresh until Sync now / reload. Live cross-tab updates = NEXT_PLAN **Phase A** BroadcastChannel.
 
 ## 8. Datatable query contract
 
@@ -183,7 +184,7 @@ Invariant: meta hash always matches queued/uploaded bytes. Server remains valida
 | `docker-compose.yml` | Built API image + nginx web `:8080` |
 
 Smoke: `./scripts/smoke-compose.sh` (API_URL / WEB_URL overridable) — health, auth, tasks.list, web, **blob PUT/GET**, **CORS `x-file-name`**.  
-Image/sync verify: `bun ./scripts/verify-task-images.mjs` · `bun ./scripts/verify-offline-client-sim.mjs`.
+Image/sync verify: `bun ./scripts/verify-task-images.mjs` · `bun ./scripts/verify-offline-client-sim.mjs` · `bun ./scripts/verify-sync-matrix.mjs`.
 
 ## 13. Logging
 
@@ -196,7 +197,7 @@ Phased backlog (do not pull into MVP casually):
 
 | Phase | Focus |
 |-------|--------|
-| **A** FE | Multi-tab BroadcastChannel + sync-on-focus |
+| **A** FE | Multi-tab BroadcastChannel still open. Sync-on-focus shipped |
 | **B** BE (+ FE auth UI) | Rate limits, CSP/headers, password change, per-device revoke |
 | **C** BE+FE | Incremental/WS sync, tombstone GC, optional client OPFS SQLite |
 | **D** FE | Migrate `@tusk2/ui` → shell UI; Organize CRUD; TanStack Table adopt-or-drop |
@@ -223,5 +224,5 @@ Phased backlog (do not pull into MVP casually):
 - [x] Two-browser sync acceptance checklist (manual run log pending; automated image path PASS)
 - [x] Offline QA Scenario A/B doc (A manual pending; offline-sim PASS; install → Phase D)
 - [ ] Multi-tab live list (BroadcastChannel) — NEXT_PLAN Phase A
-- [ ] Sync-on-focus quiet pull — NEXT_PLAN Phase A
+- [x] Sync-on-focus quiet pull + pagehide flush — `sync-lifecycle.ts` (a window that never blurs is still Phase C)
 - [ ] Prod-like compose smoke gate + CSP — ops / NEXT_PLAN Phase B
