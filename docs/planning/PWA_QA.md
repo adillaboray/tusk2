@@ -1,8 +1,8 @@
 # Offline / PWA QA — Tusk2 web
 
-**Status:** Scenario A + B checklist (updated 2026-12-11)  
+**Status:** Scenario A + B checklist (Scenario A prod PASS 2026-12-16; Scenario B still optional)  
 **App:** `apps/web` · Automerge + IndexedDB · `vite-plugin-pwa` (SW for Scenario B)  
-**Out of scope for this gate:** install prompt, Add to Home Screen, shortcut icon, standalone window, manifest polish → [NEXT_PLAN.md](./NEXT_PLAN.md) Phase D (PWA installability)
+**Out of scope for this gate:** install prompt, Add to Home Screen, shortcut icon, standalone window, manifest polish, offline font precache, SW update prompt → [NEXT_PLAN.md](./NEXT_PLAN.md) Phase D
 
 HTTPS is **not** required on `http://localhost` / `127.0.0.1` (secure context). LAN IP (`http://192.168.x.x`) needs HTTPS for Service Worker.
 
@@ -105,6 +105,17 @@ Record / polish later — [NEXT_PLAN.md](./NEXT_PLAN.md) **Phase D**:
 - Manifest completeness (icons sizes, screenshots, `maskable`, etc.)
 - Suppressing or customizing browser install UI if product wants zero install chrome
 
+### Offline fonts
+
+- Precache Instrument Sans + Geist Mono (`woff2` / `woff`) so flight-mode reload keeps product typography
+- Keep `/trpc` / `/blobs` NetworkOnly
+- Validate on a prod-like build with SW controlling
+
+### Deploy update prompt
+
+- After a web deploy with new hashed assets, show a non-blocking reload affordance
+- Silent `autoUpdate` alone is not enough for this Phase D item
+
 ### Perf — adapted PRPL (local-first)
 
 - Lazy-load secondary routes (`/organize`, `/auth`); keep Tasks landing eager unless measured otherwise
@@ -122,6 +133,8 @@ Record / polish later — [NEXT_PLAN.md](./NEXT_PLAN.md) **Phase D**:
 
 ## Known limits (MVP)
 
+- **Fonts offline (until Phase D):** `@fontsource` WOFF2 files are not in workbox `globPatterns` today — flight mode may show system fonts while CRUD still works.
+- **Deploy updates (until Phase D):** `registerType: autoUpdate` does not show a reload prompt when `APP_VERSION` / asset hashes change.
 - First visit **requires** network to download shell (classic PWA / first load).
 - Images need pending local bytes or a successful blob upload before remote preview.
 - Task delete does **not** delete server blob files (orphan blob GC → NEXT_PLAN Phase C).

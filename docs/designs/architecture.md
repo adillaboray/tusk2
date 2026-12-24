@@ -174,6 +174,8 @@ Invariant: meta hash always matches queued/uploaded bytes. Server remains valida
 - **Scenario B (optional gate):** `vite-plugin-pwa` precache shell; NetworkOnly for API/blob hosts. Prefer prod-like build (Vite dev often has no SW).
 - Data layer is Automerge + IndexedDB, not Cache API JSON.
 - Install prompt / shortcut / standalone / manifest polish → [NEXT_PLAN.md](../planning/NEXT_PLAN.md) Phase D.
+- Offline fonts: `@fontsource-variable` WOFF2 files are not in workbox `globPatterns` today (`js,css,html,ico,svg,wasm,png`). Flight mode after SW precache can fall back to system fonts. Precache `woff2`/`woff` in Phase D; keep `/trpc`/`/blobs` NetworkOnly.
+- Deploy updates: `registerType: autoUpdate` refreshes silently. Phase D adds an explicit reload affordance when hashed assets change.
 - Perf (adapted PRPL): lazy secondary routes, optional hover prefetch, shell precache only — Phase D; skip HTTP/2 Push.
 
 ## 12. Docker Compose
@@ -197,10 +199,10 @@ Phased backlog (do not pull into MVP casually):
 
 | Phase | Focus |
 |-------|--------|
-| **A** FE | Multi-tab BroadcastChannel still open. Sync-on-focus shipped |
+| **A** FE | BroadcastChannel, first-sync splash, and soft toast still open. Sync-on-focus shipped. TaskSheet Option A width + description URL wrap shipped (0.1.2) |
 | **B** BE (+ FE auth UI) | Rate limits, CSP/headers, password change, per-device revoke |
 | **C** BE+FE | Incremental/WS sync, tombstone GC, optional client OPFS SQLite |
-| **D** FE | Migrate `@tusk2/ui` → shell UI; Organize CRUD; TanStack Table adopt-or-drop |
+| **D** FE | Migrate `@tusk2/ui` → shell UI; TanStack Table adopt-or-drop; PWA install; offline font precache; SW update prompt; adapted PRPL; client WebP worker (Organize CRUD shipped) |
 | **E** Product gate | Topology C / multi-user (new Grill required) |
 
 ## 15. Scalability notes
@@ -221,8 +223,9 @@ Phased backlog (do not pull into MVP casually):
 - [x] Automated verify: task CRUD + images + offline pending flush
 - [x] Tasks UX: single datatable card, progressive filters, row ⋯ menu, status/progress visuals
 - [x] Task Sheet: one surface for detail ↔ edit ↔ create (no dual drawers)
-- [x] Two-browser sync acceptance checklist (manual run log pending; automated image path PASS)
-- [x] Offline QA Scenario A/B doc (A manual pending; offline-sim PASS; install → Phase D)
+- [x] TaskSheet width + description wrap — full-width below `md`, half viewport from `md`; long URLs wrap (0.1.2)
+- [x] Two-browser sync acceptance — production two-device pass recorded 2026-12-17 in ACCEPTANCE_SYNC; automated image path PASS
+- [x] Offline QA Scenario A — manual PASS on prod 2026-12-16; Scenario B optional still open; install → Phase D
 - [ ] Multi-tab live list (BroadcastChannel) — NEXT_PLAN Phase A
 - [x] Sync-on-focus quiet pull + pagehide flush — `sync-lifecycle.ts` (a window that never blurs is still Phase C)
 - [ ] Prod-like compose smoke gate + CSP — ops / NEXT_PLAN Phase B

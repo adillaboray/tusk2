@@ -23,7 +23,7 @@ Auth: **single-user account** (email + password)
   - tRPC primary; OpenAPI from shared Zod; Hono on Bun
   - pino JSON logs to stdout (no task body/blob contents)
   - Dev env: `docker-compose.dev.yml` + `scripts/smoke-compose.sh` (+ blob/CORS) + `verify-task-images.mjs` / `verify-offline-client-sim.mjs`
-  - Offline QA: Scenario A local-first (required) + Scenario B SW shell (optional); install/manifest + adapted PRPL (lazy/prefetch) → NEXT_PLAN Phase D
+  - Offline QA: Scenario A local-first (required) + Scenario B SW shell (optional); install/manifest + offline fonts + SW update prompt + adapted PRPL (lazy/prefetch) → NEXT_PLAN Phase D
   - Dual UI stack: shell `apps/web` base-nova; features `@tusk2/ui` until migrate
 - **Assumptions:** One human owns one account across devices; no team sharing; magic-link not required; curated Shadcn only.
 
@@ -35,7 +35,7 @@ Auth: **single-user account** (email + password)
 - Full unused Shadcn component museum → NEXT_PLAN Phase D
 - Client SQLite/OPFS (IndexedDB projections for MVP) → NEXT_PLAN Phase C
 - WS / Automerge sync-protocol (HTTP full-doc merge for MVP) → NEXT_PLAN Phase C
-- Multi-tab live list / BroadcastChannel / sync-on-focus (tabs share origin but not in-memory store; Sync now required today) → NEXT_PLAN Phase A
+- Multi-tab live list / BroadcastChannel (tabs share origin but not in-memory store; Sync now or reload still required across tabs) → NEXT_PLAN Phase A. Sync-on-focus + pagehide flush shipped 0.1.1; a window that stays focused is Phase C
 - Password change + per-device revoke → NEXT_PLAN Phase B
 - Tag/category Organize UI → **shipped** (list/rename/soft-delete); design-system migrate of Organize forms → Phase D
 - Client WebP worker optimize / EXIF strip polish → NEXT_PLAN Phase D (direction locked; implement after Spec Kit story)

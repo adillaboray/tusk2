@@ -1,7 +1,7 @@
 # Next plan — post-MVP / phase-2
 
 **Status:** Living phased backlog for work intentionally **not** in the shipped MVP product pass.  
-**Updated:** 2026-12-24 (Phase A: TaskSheet Option A width + description URL wrap shipped; BroadcastChannel still open)  
+**Updated:** 2026-12-24 (Phase A TaskSheet shipped; Phase D notes offline fonts + SW update prompt)  
 **App version:** **0.1.2** (2026-12-24). Previous tag: **0.1.1** (2026-12-17).
 **Related:** [PROGRESS.md](./PROGRESS.md) · [PRD.md](./PRD.md) · [architecture.md](../designs/architecture.md) · [security.md](../designs/security.md) · [ui.md](../designs/ui.md) · [GRILL_SUMMARY.md](./GRILL_SUMMARY.md) · [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) · [PWA_QA.md](./PWA_QA.md)
 
@@ -124,6 +124,8 @@ Description text uses `whitespace-pre-wrap wrap-anywhere` plus `min-w-0` / `over
 | TanStack Table | Adopt `useReactTable` for Tasks **or** remove unused `@tanstack/react-table` dependency |
 | Allow-list growth | Extra Shadcn only with user story + PR justification (`tusk2-ui-shadcn`) |
 | PWA installability | Manifest polish (icons / maskable / screenshots); install prompt / Add to Home Screen; shortcut icon; standalone UX; optional suppress custom install chrome. **Not** part of [PWA_QA.md](./PWA_QA.md) Scenario A/B MVP gate |
+| **PWA offline fonts** | **Gap (prod 0.1.2):** Instrument Sans + Geist Mono ship via `@fontsource-variable/*` in `styles.css`; Vite emits `assets/*.woff2`, but `vite.config.ts` workbox `globPatterns` omit `woff`/`woff2`. Flight mode after SW precache → CSS loads, font files 404 offline → system fallback. Extend precache (e.g. add `woff2`/`woff` to `globPatterns` or explicit `includeAssets`); keep `/trpc`/`/blobs` **NetworkOnly**. Validate: reload offline on prod-like build; typography matches online. Primary: `apps/web/vite.config.ts`, [ui.md](../designs/ui.md) |
+| **PWA update prompt** | **Gap (prod 0.1.2):** `registerType: autoUpdate` updates silently — no toast/dialog when a new deploy changes hashed assets; footer `APP_VERSION` alone does not tell users to reload. Add explicit UX: `registerType: 'prompt'` (or keep autoUpdate + `virtual:pwa-register` `onNeedRefresh`) + non-blocking shell toast (“New version — Reload”) with `skipWaiting` + `location.reload()`; respect `prefers-reduced-motion`; toast must not be the only signal if list/data already stale. Document in PWA_QA. Primary: `vite.config.ts`, `main.tsx` / small `pwa-update.tsx` |
 | Perf — adapted PRPL | **Not** classic multi-page Push. For Tusk2 (local-first shell): (1) **Render** — keep first paint unblocked (shell before heavy Automerge work where measurable). (2) **Pre-cache** — keep SW shell precache; never cache `/trpc`/`/blobs`. (3) **Lazy-load** — route-split `/organize`, `/auth` (and other non-landing UI); measure before deferring Automerge/WASM. (4) **Prefetch** — optional TanStack route preload on nav hover; no server-list prefetch as source of truth; blob prefetch only for visible/next preview. **Skip** HTTP/2 server push / aggressive early hints. Measure bundle/Lighthouse before splitting. Primary: `router.tsx`, Vite build chunks, `vite-plugin-pwa` workbox |
 | Client WebP optimize | **Browser-first** convert JPEG/PNG → WebP in a **Web Worker** (OffscreenCanvas / encoder) **before** SHA-256 + pending queue + Automerge meta. Server stays validator (magic-byte + size), not primary encoder (offline). See pipeline + Grill locks below. Primary: `apps/web/src/lib/blobs.ts`, new worker module, `TaskSheet` “Optimizing…” UX |
 
@@ -154,6 +156,8 @@ Description text uses `whitespace-pre-wrap wrap-anywhere` plus `min-w-0` / `over
 - [ ] No orphaned TanStack Table dependency without usage
 - [ ] New components documented against allow-list
 - [ ] Install / shortcut / standalone / manifest QA documented (extend PWA_QA when shipping)
+- [ ] Offline reload (flight mode): Instrument Sans + Geist Mono render from precache — no failed `/assets/*.woff2` when SW controlling (prod-like build)
+- [ ] After web deploy with new hashed assets: user sees update affordance (toast or dialog) and can reload to pick up the build; documented in PWA_QA; `autoUpdate`-only silent refresh is not sufficient for this item
 - [ ] Landing route stays eager; secondary routes lazy with measured smaller initial JS
 - [ ] Prefetch (if any) does not reintroduce online-first list reads or private API caching
 - [ ] Documented in architecture / PWA_QA as Phase D perf notes when shipped

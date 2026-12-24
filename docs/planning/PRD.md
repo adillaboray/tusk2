@@ -30,7 +30,7 @@ People lose task context when offline or switching devices. Cloud-only task apps
 - Billing, orgs, SSO/SAML
 - Postgres or multi-region HA
 - Registering every Shadcn component regardless of use
-- Live multi-tab list without Sync now (BroadcastChannel / sync-on-focus → [NEXT_PLAN.md](./NEXT_PLAN.md))
+- Live multi-tab list without Sync now (BroadcastChannel → [NEXT_PLAN.md](./NEXT_PLAN.md) Phase A). Sync-on-focus shipped; a window that stays focused is Phase C
 
 ## 4. Users & personas
 

@@ -17,10 +17,10 @@ description: Loads Tusk2 project context, locked MVP decisions, and doc map. Use
 
 1. [docs/planning/PROGRESS.md](../../../docs/planning/PROGRESS.md) — what is Done / open
 2. [docs/planning/NEXT_PLAN.md](../../../docs/planning/NEXT_PLAN.md) — **phased BE/FE backlog** `A → B → D → C → E` (do not pull into MVP casually)
-   - **A FE:** BroadcastChannel still open. Sync-on-focus + pagehide flush shipped (`apps/web/src/lib/sync-lifecycle.ts`). A window that stays focused is Phase C  
+   - **A FE:** BroadcastChannel, first-sync splash, and soft toast still open. Sync-on-focus + pagehide flush shipped (`apps/web/src/lib/sync-lifecycle.ts`). TaskSheet Option A width + description URL wrap shipped in 0.1.2. A window that stays focused is Phase C  
    - **B BE (+ FE auth):** rate limits, CSP/headers, password change, per-device revoke  
    - **C BE+FE:** incremental/WS sync, tombstone GC, optional OPFS SQLite  
-   - **D FE:** migrate `@tusk2/ui` → shell UI; TanStack; PWA install; adapted PRPL; client WebP worker (Organize CRUD shipped)  
+   - **D FE:** migrate `@tusk2/ui` → shell UI; TanStack; PWA install; offline font precache; SW update prompt; adapted PRPL; client WebP worker (Organize CRUD shipped)  
 
    - **E Gate:** Topology C (new Grill required)
 3. [docs/planning/GRILL_SUMMARY.md](../../../docs/planning/GRILL_SUMMARY.md)

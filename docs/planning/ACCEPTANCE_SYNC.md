@@ -1,7 +1,7 @@
 # Acceptance — two-browser CRDT sync
 
 **Goal:** Prove Topology B multi-device merge without a manual conflict UI.  
-**Status:** Checklist ready for manual run. Automated image/sync path covered by `scripts/verify-task-images.mjs` + `scripts/verify-offline-client-sim.mjs` (2026-12-11). Record two-browser results below when executed.
+**Status:** Production two-device pass recorded 2026-12-17 (C1, C3, delete, C6). Automated image/sync path covered by `scripts/verify-task-images.mjs` + `scripts/verify-offline-client-sim.mjs` (2026-12-11) and `scripts/verify-sync-matrix.mjs` (2026-12-17). The original two-browser pass-criteria table below is still blank; the production log is the recorded run.
 
 ## Preconditions
 
@@ -95,7 +95,8 @@ On both devices `globalThis.__TUSK2_SYNC__` must be `tusk2-sync-focus-4` before 
 ## Same-browser two tabs (known MVP limit)
 
 Creating a task in **tab A** does **not** auto-update **tab B** until Sync now / reload. That is expected today (separate in-memory stores).  
-Target fix: [NEXT_PLAN.md](./NEXT_PLAN.md) — multi-tab BroadcastChannel + optional sync-on-focus; extend this checklist when shipped.
+Sync-on-focus shipped in 0.1.1: returning to a hidden window pulls. Two tabs that both stay visible still need BroadcastChannel.  
+Target fix: [NEXT_PLAN.md](./NEXT_PLAN.md) — multi-tab BroadcastChannel; extend this checklist when shipped.
 
 ## Out of scope here
 

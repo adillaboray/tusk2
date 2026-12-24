@@ -13,6 +13,6 @@ When committing, branching, resolving conflicts, splitting messy work into atomi
 - Prefer short-lived branches off `main`; keep `main` deployable
 - Conventional, “why”-focused commit messages via HEREDOC
 - Never update git config; never force-push `main`/`master` without explicit user request
-- App version lives in `packages/shared` `APP_VERSION` (0.1.0 MVP) — bump only when releasing
+- App version lives in `packages/shared` `APP_VERSION` (currently **0.1.2**) — bump only when releasing
 
 After substantive commits that change `apps/` or `packages/`, optionally run `graphify update .` if `graphify-out/` exists.
