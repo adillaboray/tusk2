@@ -329,7 +329,7 @@ export function TaskSheet({
     >
       <SheetContent
         side="right"
-        className="w-full gap-0 p-0 sm:max-w-md lg:max-w-lg"
+        className="gap-0 p-0 data-[side=right]:w-full data-[side=right]:max-w-full sm:data-[side=right]:max-w-full md:data-[side=right]:w-1/2 md:data-[side=right]:max-w-[50vw]"
         showCloseButton={!saving}
       >
         <SheetHeader className="border-b border-border pr-12">
@@ -338,8 +338,8 @@ export function TaskSheet({
         </SheetHeader>
 
         {mode === "detail" && task ? (
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            <div className="flex flex-col gap-4 p-4">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
+            <div className="flex min-w-0 flex-col gap-4 p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <TaskStatusBadge status={task.status} />
                 <TaskAttachmentMeta count={detailAttachments.length} />
@@ -347,7 +347,7 @@ export function TaskSheet({
               <TaskProgress value={task.progress} size="md" />
               <div className="flex flex-col gap-1">
                 <p className="text-xs font-medium text-muted-foreground">Description</p>
-                <p className="whitespace-pre-wrap text-sm text-foreground">
+                <p className="min-w-0 whitespace-pre-wrap wrap-anywhere text-sm text-foreground">
                   {task.description.trim() ? task.description : "No description."}
                 </p>
               </div>
@@ -430,11 +430,11 @@ export function TaskSheet({
 
         {isForm ? (
           <form
-            className="flex min-h-0 flex-1 flex-col"
+            className="flex min-h-0 min-w-0 flex-1 flex-col"
             onSubmit={(e) => void onSave(e)}
             noValidate
           >
-            <div className="flex flex-col gap-3 overflow-y-auto p-4">
+            <div className="flex min-w-0 flex-col gap-3 overflow-x-hidden overflow-y-auto p-4">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="task-sheet-title">Title</Label>
                 <Input
@@ -451,6 +451,7 @@ export function TaskSheet({
                 <Label htmlFor="task-sheet-desc">Description</Label>
                 <Textarea
                   id="task-sheet-desc"
+                  className="wrap-anywhere"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                 />

@@ -1,6 +1,6 @@
 # Progress & Spec Compliance — Tusk2 MVP
 
-**Updated:** 2026-12-17 (sync-on-focus + shared-history merge; matrix script)  
+**Updated:** 2026-12-24 (Phase A TaskSheet Option A width + description URL wrap)  
 **Topology:** B · **Auth:** single-user account · **Version:** 0.1.1 ([CHANGELOG.md](../../CHANGELOG.md))  
 **Runtime:** Docker Compose dev validated (`./scripts/smoke-compose.sh` PASS; includes blob PUT/GET + CORS `x-file-name`)  
 **Production:** `https://tusk2.adillaboray.my.id` + `https://tusk2-api.adillaboray.my.id` (Alibaba ECS, Caddy, Netlify DNS for subdomains) — [PRODUCTION-DEPLOY-CHECKLIST.md](../ops/PRODUCTION-DEPLOY-CHECKLIST.md)
@@ -162,7 +162,7 @@ Execution order: **A → B → D (as capacity) → C → E**
 
 | Phase | Focus |
 |-------|--------|
-| **A** FE | BroadcastChannel still open. Sync-on-focus + pagehide flush shipped |
+| **A** FE | BroadcastChannel still open. Sync-on-focus + pagehide flush shipped. TaskSheet Option A width shipped (full &lt; `md`, 50vw `md+`); long description URLs wrap |
 | **B** BE (+ FE auth) | Rate limits, CSP/headers, password change, per-device revoke |
 | **C** BE+FE | Incremental/WS sync, tombstone GC, optional OPFS SQLite |
 | **D** FE | Migrate `@tusk2/ui` → shell UI; TanStack; PWA install; adapted PRPL; client WebP worker (Organize CRUD shipped) |

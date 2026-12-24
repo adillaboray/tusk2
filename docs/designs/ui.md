@@ -52,8 +52,8 @@ Do **not** add every Shadcn primitive because the ecosystem skill can. MVP allow
 
 | Breakpoint | Tasks list | Task editor | Shell |
 |------------|------------|-------------|-------|
-| `< md` (~768) | Same datatable card: filters + sort `Select` + **cards**; click → **detail Sheet**; Edit → same Sheet edit mode; Delete confirms | Right Sheet nearly full-width, scrollable, 44px+ targets | Full-bleed header; icon-only sync/account |
-| `md+` | Same card: filter toolbar + **sortable table** + row **⋯** (Edit/Delete) + footer; row click → **detail Sheet** | Right Sheet `sm:max-w-md` / `lg:max-w-lg` | Full-bleed header (`justify-between`); main still `max-w-6xl` |
+| `< md` (~768) | Same datatable card: filters + sort `Select` + **cards**; click → **detail Sheet**; Edit → same Sheet edit mode; Delete confirms | Right Sheet **full-width** (`w-full max-w-full`), scrollable, 44px+ targets; long description URLs wrap (`wrap-anywhere`) | Full-bleed header; icon-only sync/account |
+| `md+` | Same card: filter toolbar + **sortable table** + row **⋯** (Edit/Delete) + footer; row click → **detail Sheet** | Right Sheet **half viewport** (`md:w-1/2 md:max-w-[50vw]`); list stays visible beside it; long description URLs wrap | Full-bleed header (`justify-between`); main still `max-w-6xl` |
 
 - Touch targets ≥ 44×44px; gap ≥ 8px between controls
 - No horizontal page scroll; tables either cardify or wrap in `overflow-x-auto`
