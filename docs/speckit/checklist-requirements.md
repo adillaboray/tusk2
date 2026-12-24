@@ -48,8 +48,8 @@ Phase-2 backlog: [NEXT_PLAN.md](../planning/NEXT_PLAN.md)
 - [x] Blob CORS + DB insert path verified (`smoke-compose.sh`, `verify-task-images.mjs`) — 2026-12-11
 - [x] First-sync Automerge adopt-client (no empty `from()` merge flake) — 2026-12-11
 - [x] Offline pending-blob contract sim (`verify-offline-client-sim.mjs`) — 2026-12-11
-- [ ] Two-device sync acceptance **recorded** in [ACCEPTANCE_SYNC.md](../planning/ACCEPTANCE_SYNC.md) *(automated image path PASS; manual two-browser still open)*
-- [ ] [PWA_QA.md](../planning/PWA_QA.md) **Scenario A** manual pass recorded *(offline-sim PASS; install/manifest deferred Phase D)*
+- [x] Two-device sync acceptance **recorded** in [ACCEPTANCE_SYNC.md](../planning/ACCEPTANCE_SYNC.md) *(production two-device pass 2026-12-17; automated image path PASS)*
+- [x] [PWA_QA.md](../planning/PWA_QA.md) **Scenario A** manual pass recorded *(prod 2026-12-16; offline-sim PASS; install/manifest deferred Phase D)*
 - [ ] [PWA_QA.md](../planning/PWA_QA.md) **Scenario B** optional (prod-like SW) recorded if run
 - [ ] Prod-like compose smoke + CSP headers gate
 

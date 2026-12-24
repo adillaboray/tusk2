@@ -34,12 +34,13 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | Tasks status badge + progress bar visuals | Done |
 | Tasks attachment meta (icon+count, not Badge) | Done |
 | Tasks single Sheet (detail ↔ edit ↔ create) | Done |
+| TaskSheet width + description URL wrap | **Done** (0.1.2; full-width &lt; `md`, half viewport `md+`; `wrap-anywhere`) |
 | Tasks Sheet inline create tag/category | Done |
 | Tasks list tags capped (+N, no wrap) | Done |
 | CRDT sync (HTTP merge) | **Done** (MVP transport; first-sync adopts client doc — no empty `from()` merge) |
 | Sync + image automated verify | **Done** (`scripts/verify-task-images.mjs`, `scripts/verify-offline-client-sim.mjs`) |
 | Sync acceptance checklist | **Done** (manual two-browser — [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md); automated image path covered) |
-| PWA offline QA notes | **Done** ([PWA_QA.md](./PWA_QA.md) Scenario A/B; install/manifest → NEXT_PLAN Phase D) |
+| PWA offline QA notes | **Done** for Scenario A ([PWA_QA.md](./PWA_QA.md); prod PASS 2026-12-16). Scenario B optional still open. Install / fonts / update prompt → NEXT_PLAN Phase D |
 | Docker Compose (dev) + smoke | Done |
 | Multi-tab live list (BroadcastChannel) | **Deferred** → NEXT_PLAN Phase A |
 | Sync-on-focus / quiet pull | **Shipped** (visibility + pageshow pull, pagehide flush). Side-by-side while focused and BroadcastChannel still open |
@@ -48,7 +49,7 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | WS / Automerge sync-protocol | **Deferred** → NEXT_PLAN Phase C |
 | Organize list + rename + soft-delete UI | **Done** (2026-12-11; list-first card, usage counts, header hides New task) |
 | Feature UI migrate `@tusk2/ui` → shell | **Deferred** → NEXT_PLAN Phase D (Organize still `@tusk2/ui` forms) |
-| PWA install + adapted PRPL (lazy/prefetch) | **Deferred** → NEXT_PLAN Phase D |
+| PWA install, offline fonts, SW update prompt, adapted PRPL | **Deferred** → NEXT_PLAN Phase D |
 | Client WebP Web Worker optimize | **Deferred** → NEXT_PLAN Phase D (Grill direction locked 2026-12-11) |
 | Topology C / multi-user | **Deferred** → NEXT_PLAN Phase E |
 | Prod VPS HTTPS (`docker compose` + Caddy) | **Done** (2026-12-16; account registered on prod) |
@@ -151,10 +152,10 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 
 ### Now / soon (ops & QA)
 
-1. Run and log [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) two-browser pass (automated image/sync path already green)
-2. Run and log [PWA_QA.md](./PWA_QA.md) **Scenario A** (required); Scenario B if SW available on prod-like build
-3. Prod-like compose smoke + CSP headers on web
-4. Optional: wire `verify-task-images.mjs` / offline sim into CI
+1. Optional: record [PWA_QA.md](./PWA_QA.md) **Scenario B** if SW is available on a prod-like build (Scenario A manual PASS on prod 2026-12-16)
+2. Prod-like compose smoke + CSP headers on web
+3. Optional: wire `verify-task-images.mjs` / offline sim into CI
+4. Production two-device pass is logged in [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) (2026-12-17)
 
 ### Phase-2 (see [NEXT_PLAN.md](./NEXT_PLAN.md))
 
@@ -165,7 +166,7 @@ Execution order: **A → B → D (as capacity) → C → E**
 | **A** FE | BroadcastChannel still open. Sync-on-focus + pagehide flush shipped. TaskSheet Option A width shipped (full &lt; `md`, 50vw `md+`); long description URLs wrap |
 | **B** BE (+ FE auth) | Rate limits, CSP/headers, password change, per-device revoke |
 | **C** BE+FE | Incremental/WS sync, tombstone GC, optional OPFS SQLite |
-| **D** FE | Migrate `@tusk2/ui` → shell UI; TanStack; PWA install; adapted PRPL; client WebP worker (Organize CRUD shipped) |
+| **D** FE | Migrate `@tusk2/ui` → shell UI; TanStack; PWA install; offline font precache; SW update prompt; adapted PRPL; client WebP worker (Organize CRUD shipped) |
 | **E** Gate | Topology C (new Grill required) |
 
 ---

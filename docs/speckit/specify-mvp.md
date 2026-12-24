@@ -44,6 +44,6 @@ Cloud-only apps fail offline; local-only apps fail across devices. Users need bo
 
 ## Out of scope (this specify)
 
-Multi-user workspaces, roles, invites, native mobile, Postgres, billing, unused design-system components, client OPFS/SQLite, WS Automerge sync-protocol, live multi-tab list without Sync now (BroadcastChannel / sync-on-focus).
+Multi-user workspaces, roles, invites, native mobile, Postgres, billing, unused design-system components, client OPFS/SQLite, WS Automerge sync-protocol, live multi-tab list without Sync now (BroadcastChannel). Sync-on-focus shipped after MVP; a window that stays focused is Phase C.
 
 Track deferred work in [NEXT_PLAN.md](../planning/NEXT_PLAN.md).
