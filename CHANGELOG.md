@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed
+
+- TaskSheet is full-width below `md` and half the viewport from `md` up, so detail/edit/create stay usable on phones and leave the task list visible on desktop.
+- A long URL in a task description wraps inside the sheet instead of forcing horizontal scroll.
+
 ## 0.1.1 - 2026-12-17
 
 Patch for multi-device sync. Product version: `APP_VERSION` in `packages/shared`.

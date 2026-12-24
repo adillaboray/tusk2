@@ -1,7 +1,7 @@
 # Next plan — post-MVP / phase-2
 
 **Status:** Living phased backlog for work intentionally **not** in the shipped MVP product pass.  
-**Updated:** 2026-12-17 (Phase A: sync-on-focus + pagehide flush shipped; BroadcastChannel and focused live pull still open)  
+**Updated:** 2026-12-24 (Phase A: TaskSheet Option A width + description URL wrap shipped; BroadcastChannel still open)  
 **App version:** **0.1.1** (2026-12-17). Previous tag: **0.1.0** MVP (2026-12-11).
 **Related:** [PROGRESS.md](./PROGRESS.md) · [PRD.md](./PRD.md) · [architecture.md](../designs/architecture.md) · [security.md](../designs/security.md) · [ui.md](../designs/ui.md) · [GRILL_SUMMARY.md](./GRILL_SUMMARY.md) · [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) · [PWA_QA.md](./PWA_QA.md)
 
@@ -35,7 +35,8 @@ Install / manifest / shortcut / standalone polish → **Phase D** (not MVP offli
 | Soft toast | After a quiet pull or another tab changes the list, one non-blocking toast (for example “Task updated”). The row must already show the new data. Optional single-row highlight, one motion, skipped when `prefers-reduced-motion`. Toast that only says “click Sync” is not enough. | toast consumers, task row |
 | Sync-on-focus | **Shipped 2026-12-17.** `visibilitychange` visible and `pageshow` → quiet `syncNow()`. Hidden and `pagehide` flush when status is `pending` or `error`. Does **not** update a window that stays focused (both screens open) — that remains Phase C. | `apps/web/src/lib/sync-lifecycle.ts` |
 | First-sync gate | Splash only while a **signed-in, online, virgin** device adopts the server doc. Background `syncNow` stays quiet. Dismiss on `synced`, on `error`/`offline`, or after a short timeout so boot never stays blank. Do **not** block later edits or signed-out local CRUD. | `apps/web/src/main.tsx`, shell overlay; reuse `skeleton` from the allow-list |
-| Docs | Tick acceptance when done | ACCEPTANCE_SYNC, PWA_QA, PROGRESS |
+| **TaskSheet width** | **Shipped Option A (2026-12-24).** Detail/edit/create sheet is full-width below `md` and `md:w-1/2 md:max-w-[50vw]` from `md`. Override lives on `task-sheet.tsx` only (`data-[side=right]:…` so `cn()` beats shell `w-3/4` / `sm:max-w-sm`). Long description URLs wrap (`wrap-anywhere`) so the sheet does not scroll sideways. Option B/C stay optional. | `task-sheet.tsx`, [ui.md](../designs/ui.md) |
+| Docs | Tick acceptance when done | ACCEPTANCE_SYNC, PWA_QA, PROGRESS, ui.md Task editor row |
 
 ### Acceptance
 
@@ -46,10 +47,20 @@ Install / manifest / shortcut / standalone polish → **Phase D** (not MVP offli
 - [ ] New signed-in device shows a splash until the first adopt finishes, then the task list matches the account; creating a task during that splash is not possible
 - [ ] Splash uses `aria-busy`, one motion at most, and `prefers-reduced-motion`; offline or sync error dismisses it (no blank lock)
 - [ ] Documented in ACCEPTANCE_SYNC + PWA_QA
+- [x] TaskSheet: &lt; `md` full-width; `md+` desktop width matches shipped option **A** (`md:w-1/2 md:max-w-[50vw]`); 375 / 768 / 1024 / 1440 usable; keyboard focus stays in sheet (`tusk2-ui-shadcn`, ui-ux-pro-max)
+- [x] TaskSheet description: a long URL wraps inside the sheet; detail/edit do not scroll sideways
 
 ### Not sufficient alone
 
 Toast “new tasks — click Sync” without auto-refresh.
+
+### TaskSheet width (desktop / mobile)
+
+**Shipped Option A (2026-12-24).** One `TaskSheet` for `detail` ↔ `edit` ↔ `create`. Below `md` the sheet is full-width; from `md` it is half the viewport (`md:w-1/2 md:max-w-[50vw]`). Width overrides stay on `task-sheet.tsx` and use `data-[side=right]:…` so they beat shell `w-3/4` / `sm:max-w-sm`. Global `sheet.tsx` stays unchanged.
+
+Description text uses `whitespace-pre-wrap wrap-anywhere` plus `min-w-0` / `overflow-x-hidden` on the sheet body, so a long URL wraps instead of scrolling the sheet sideways.
+
+**Later, only if Option A feels tight on real tasks:** Option B (narrow default + expand toggle) or Option C (50% default + expand wide). Keep one sheet; no drag-resize handle; expand control ≥44px with `aria-pressed`.
 
 ---
 
