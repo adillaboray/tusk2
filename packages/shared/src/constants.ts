@@ -2,7 +2,7 @@ export const TASK_STATUSES = ["todo", "doing", "done"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
 /** Keep in sync with apps/web and apps/api package.json version fields. */
-export const APP_VERSION = "0.1.1";
+export const APP_VERSION = "0.1.2";
 export const APP_NAME = "Tusk2";
 /** Locked MVP topology: solo user, multi-device CRDT. */
 export const APP_TOPOLOGY = "B" as const;

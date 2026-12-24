@@ -4,7 +4,7 @@ Index of checked-in design / planning artifacts for Elephant–Goldfish workflow
 
 | Artifact | Purpose | Status |
 |----------|---------|--------|
-| [../CHANGELOG.md](../CHANGELOG.md) | Released versions (Keep a Changelog) | Living — **0.1.1** |
+| [../CHANGELOG.md](../CHANGELOG.md) | Released versions (Keep a Changelog) | Living — **0.1.2** |
 | [architecture.md](./architecture.md) | System design, sync, projections, Compose | Living — aligned to shipped MVP |
 | [../GLOSSARY.md](../GLOSSARY.md) | DocStore / SyncEngine / projection terms | Living |
 | [security.md](./security.md) | Threat model & controls (topology B) | Living |

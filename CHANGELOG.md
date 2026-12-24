@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## 0.1.2 - 2026-12-24
+
+Patch for TaskSheet layout. Product version: `APP_VERSION` in `packages/shared`.
+
 ### Changed
 
 - TaskSheet is full-width below `md` and half the viewport from `md` up, so detail/edit/create stay usable on phones and leave the task list visible on desktop.

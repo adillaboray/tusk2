@@ -2,7 +2,7 @@
 
 **Status:** Living phased backlog for work intentionally **not** in the shipped MVP product pass.  
 **Updated:** 2026-12-24 (Phase A: TaskSheet Option A width + description URL wrap shipped; BroadcastChannel still open)  
-**App version:** **0.1.1** (2026-12-17). Previous tag: **0.1.0** MVP (2026-12-11).
+**App version:** **0.1.2** (2026-12-24). Previous tag: **0.1.1** (2026-12-17).
 **Related:** [PROGRESS.md](./PROGRESS.md) · [PRD.md](./PRD.md) · [architecture.md](../designs/architecture.md) · [security.md](../designs/security.md) · [ui.md](../designs/ui.md) · [GRILL_SUMMARY.md](./GRILL_SUMMARY.md) · [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) · [PWA_QA.md](./PWA_QA.md)
 
 Use this doc when prioritizing after MVP product stories are Done. Do **not** pull phases into MVP casually — Grill + Spec Kit first for Topology C or storage/sync protocol changes.
