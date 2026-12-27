@@ -10,14 +10,14 @@ description: Loads Tusk2 project context, locked MVP decisions, and doc map. Use
 - Topology **B**: solo user, multi-device CRDT sync
 - Auth: **single-user** email + password; access **JWT** + opaque **refresh** (hashed server-side); devices bound to account; tokens in IndexedDB for SPA MVP
 - No topology C (workspaces/roles/invites) in MVP
-- App version **0.1.2** (`packages/shared` `APP_VERSION`)
+- App version **0.1.3** (`packages/shared` `APP_VERSION`)
 - MVP product stories (foundation + sync/media + tasks/org UI) are **shipped**; blob CORS + first-sync adopt-client verified 2026-12-11; remaining = ops/QA + [NEXT_PLAN.md](../../../docs/planning/NEXT_PLAN.md)
 
 ## Read first
 
 1. [docs/planning/PROGRESS.md](../../../docs/planning/PROGRESS.md) — what is Done / open
 2. [docs/planning/NEXT_PLAN.md](../../../docs/planning/NEXT_PLAN.md) — **phased BE/FE backlog** `A → B → D → C → E` (do not pull into MVP casually)
-   - **A FE:** BroadcastChannel, first-sync splash, and soft toast still open. Sync-on-focus + pagehide flush shipped (`apps/web/src/lib/sync-lifecycle.ts`). TaskSheet Option A width + description URL wrap shipped in 0.1.2. A window that stays focused is Phase C  
+   - **A FE:** BroadcastChannel, first-sync splash, and soft toast shipped 2026-12-27. Sync-on-focus + pagehide flush shipped (`apps/web/src/lib/sync-lifecycle.ts`). TaskSheet Option A width + description URL wrap shipped in 0.1.2. A window that stays focused is Phase C  
    - **B BE (+ FE auth):** rate limits, CSP/headers, password change, per-device revoke  
    - **C BE+FE:** incremental/WS sync, tombstone GC, optional OPFS SQLite  
    - **D FE:** migrate `@tusk2/ui` → shell UI; TanStack; PWA install; offline font precache; SW update prompt; adapted PRPL; client WebP worker (Organize CRUD shipped)  

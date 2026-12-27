@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Living docs now match 0.1.2 TaskSheet width/wrap, shipped sync-on-focus, recorded two-device / Scenario A QA, and Phase D gaps for offline fonts plus the service-worker update prompt.
 
+## 0.1.3 - 2026-12-27
+
+Patch for same-browser freshness. Product version: `APP_VERSION` in `packages/shared`.
+
+### Added
+
+- Same-browser tabs refresh after a local write or successful sync (`BroadcastChannel` + IndexedDB rehydrate). A quiet pull or peer change toasts “Task updated” after the list already shows the new row.
+- A signed-in, online, virgin device shows a first-sync splash until it adopts the account document. Create stays blocked during that splash; signed-out local CRUD stays available.
+
 ## 0.1.2 - 2026-12-24
 
 Patch for TaskSheet layout. Product version: `APP_VERSION` in `packages/shared`.

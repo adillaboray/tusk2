@@ -71,8 +71,8 @@ Do **not** add every Shadcn primitive because the ecosystem skill can. MVP allow
 
 ### Sync / multi-tab UX (MVP vs next)
 
-- Shipped: SyncChip + **boot** sync + `online` → `syncNow` + manual **Sync now** + sync-on-focus / pagehide flush. Other tabs still do not auto-refresh. A window that stays focused does not pull (Phase C).
-- Next (**Phase A**): BroadcastChannel + first-sync splash + optional soft toast — [NEXT_PLAN.md](../planning/NEXT_PLAN.md). TaskSheet Option A width + description URL wrap shipped in 0.1.2.
+- Shipped: SyncChip + **boot** sync + `online` → `syncNow` + manual **Sync now** + sync-on-focus / pagehide flush. BroadcastChannel updates other same-origin tabs. First-sync splash covers a virgin signed-in device until adopt finishes. Quiet pull / peer change may toast “Task updated” after the list already shows the new row. A window that stays focused does not pull (Phase C).
+- TaskSheet Option A width + description URL wrap shipped in 0.1.2.
 - Design-system migrate (**Phase D**): feature screens `@tusk2/ui` → `@/components/ui` story-by-story.
 
 Deferred expansions (extra Shadcn, Topology C, multi-tab live list): [NEXT_PLAN.md](../planning/NEXT_PLAN.md).

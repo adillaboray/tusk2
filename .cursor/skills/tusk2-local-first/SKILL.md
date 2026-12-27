@@ -55,7 +55,8 @@ description: Enforces Tusk2 local-first rules for Automerge CRDT, projections, o
 - `visibilitychange` → visible, and `pageshow`: quiet `syncNow` (sync-on-focus)
 - `visibilitychange` → hidden, and `pagehide`: `syncNow` only when status is `pending` or `error` (flush before the phone freezes)
 - A window that **stays focused** does not pull. Live refresh beside an open peer is Phase C, not a hole in sync-on-focus
-- Verify: `bun ./scripts/verify-sync-matrix.mjs` (D1–D13 data plane, C2/C3/C6/C7 lifecycle). Bundle marker `SYNC_WIRE` = `tusk2-sync-focus-4`
+- After persist, `BroadcastChannel("tusk2")` `{ type: "store-changed" }`; peer tabs rehydrate Automerge from IndexedDB
+- Verify: `bun ./scripts/verify-sync-matrix.mjs` (D1–D13 data plane, C2/C3/C6/C7 lifecycle) and `bun ./scripts/verify-phase-a.mjs`. Bundle marker `SYNC_WIRE` = `tusk2-sync-phase-a-1`
 
 ## UX
 
@@ -66,12 +67,10 @@ description: Enforces Tusk2 local-first rules for Automerge CRDT, projections, o
 
 See [docs/planning/NEXT_PLAN.md](../../../docs/planning/NEXT_PLAN.md):
 
-- Multi-tab BroadcastChannel + IDB rehydrate. Sync-on-focus and pagehide flush are shipped; optional toast/row highlight is not
 - Live pull while the window stays focused → Phase C
-- First-sync splash (Phase A): block create/edit only while a virgin signed-in device adopts the server doc; later sync stays non-blocking
 - Client OPFS/SQLite, WS sync-protocol, Topology C, Shadcn sprawl
 
-**Note:** Two tabs in one browser still need Sync now or a reload. That is the missing BroadcastChannel, not a CRDT bug.
+**Note:** Same-browser tabs rehydrate after BroadcastChannel. A window that stays focused beside another device still needs Phase C.
 
 ## Anti-patterns
 

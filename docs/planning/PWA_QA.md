@@ -138,7 +138,7 @@ Record / polish later — [NEXT_PLAN.md](./NEXT_PLAN.md) **Phase D**:
 - First visit **requires** network to download shell (classic PWA / first load).
 - Images need pending local bytes or a successful blob upload before remote preview.
 - Task delete does **not** delete server blob files (orphan blob GC → NEXT_PLAN Phase C).
-- **Multi-tab same browser:** tab B does not auto-see tab A’s tasks until Sync now / reload → NEXT_PLAN Phase A.
+- **Multi-tab same browser:** shipped 2026-12-27 — tab B rehydrates after tab A writes (`BroadcastChannel`). A window that stays focused beside another device still waits for Phase C.
 
 ---
 

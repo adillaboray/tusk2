@@ -90,7 +90,7 @@ export function SyncChip({ user }: SyncChipProps) {
   async function onSyncNow() {
     setSyncing(true);
     try {
-      await syncNow();
+      await syncNow({ quiet: false });
       setApi(await fetchApiHealth());
     } finally {
       setSyncing(false);

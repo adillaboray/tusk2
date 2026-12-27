@@ -13,6 +13,7 @@ import { TaskSheet, type TaskSheetMode } from "../components/tasks/task-sheet";
 import { loadSession } from "../lib/auth-store";
 import { listLocalCategories, listLocalTags, listLocalTasks } from "../lib/local-db";
 import { removeTask, subscribeStore } from "../lib/crdt-store";
+import { subscribeFreshness } from "../lib/freshness-notify";
 import { requestNewTask, subscribeNewTaskRequest } from "../lib/task-create";
 
 const SEARCH_DEBOUNCE_MS = 250;
@@ -40,6 +41,7 @@ export function TasksPage() {
   const [activeTask, setActiveTask] = useState<TaskProjection | null>(null);
   const [pendingDelete, setPendingDelete] = useState<TaskProjection | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [highlightedIds, setHighlightedIds] = useState<string[]>([]);
 
   const refresh = useCallback(async () => {
     const query: TaskListQuery = {
@@ -82,6 +84,23 @@ export function TasksPage() {
       setActiveTask(null);
     });
   }, []);
+
+  useEffect(() => {
+    return subscribeFreshness((ids) => {
+      setHighlightedIds(ids);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (highlightedIds.length === 0) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      setHighlightedIds([]);
+      return;
+    }
+    const handle = window.setTimeout(() => setHighlightedIds([]), 1600);
+    return () => window.clearTimeout(handle);
+  }, [highlightedIds]);
 
   useEffect(() => {
     if (!activeTask) return;
@@ -172,6 +191,7 @@ export function TasksPage() {
         sortBy={sortBy}
         sortDir={sortDir}
         onSortChange={onSortChange}
+        highlightedIds={highlightedIds}
         onCreate={() => requestNewTask()}
         onOpenDetail={openDetail}
         onEdit={openEdit}
