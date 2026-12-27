@@ -192,7 +192,7 @@ The service worker uses `registerType: autoUpdate` and does **not** show a reloa
 2. Open the app again; hard-refresh if the footer still shows the previous version
 3. Footer must read `Tusk2 vX.Y.Z` for the tag you deployed
 4. Sign in with the existing production account
-5. Confirm the change from the changelog (for 0.1.2: TaskSheet full-width on a phone, half width on desktop; long description URLs wrap)
+5. Confirm the change from the changelog (for 0.1.3: a second same-browser tab updates after create/edit/delete; a virgin signed-in window may show **Loading your tasks…** once, then the account list)
 6. Sync chip returns to `synced`
 
 A tab left open across the deploy still runs the previous bundle.
