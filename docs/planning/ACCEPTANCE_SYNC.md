@@ -104,6 +104,10 @@ Shipped 2026-12-27. Tab A create/edit/delete posts `BroadcastChannel("tusk2")` `
 
 A window that stays focused beside another device still does not pull (C2 / Phase C).
 
+## First-sync splash
+
+Manual scenarios and pass table: [SPLASH_QA.md](./SPLASH_QA.md). The splash runs only on a signed-in, online, virgin browser. A persisted Automerge doc skips it, including an empty account after the first persist.
+
 ## Out of scope here
 
 - WebSocket / Automerge sync-protocol (see [NEXT_PLAN.md](./NEXT_PLAN.md))

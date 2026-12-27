@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Documentation
 
 - Living docs now match 0.1.2 TaskSheet width/wrap, shipped sync-on-focus, recorded two-device / Scenario A QA, and Phase D gaps for offline fonts plus the service-worker update prompt.
+- [SPLASH_QA.md](docs/planning/SPLASH_QA.md): manual first-sync splash scenarios and pass table.
 
 ## 0.1.3 - 2026-12-27
 

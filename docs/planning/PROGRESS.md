@@ -43,7 +43,7 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | PWA offline QA notes | **Done** for Scenario A ([PWA_QA.md](./PWA_QA.md); prod PASS 2026-12-16). Scenario B optional still open. Install / fonts / update prompt → NEXT_PLAN Phase D |
 | Docker Compose (dev) + smoke | Done |
 | Multi-tab live list (BroadcastChannel) | **Done** (2026-12-27; peer tabs rehydrate from IndexedDB) |
-| First-sync splash | **Done** (2026-12-27; virgin signed-in online device only) |
+| First-sync splash | **Done** (2026-12-27; virgin signed-in online device only). Manual QA: [SPLASH_QA.md](./SPLASH_QA.md) |
 | Soft toast after quiet pull / peer change | **Done** (2026-12-27; list updates first; optional row highlight) |
 | Sync-on-focus / quiet pull | **Shipped** (visibility + pageshow pull, pagehide flush). Side-by-side while focused remains Phase C |
 | Auth hardening (rate limits, CSP, password change) | **Deferred** → NEXT_PLAN Phase B |
@@ -184,6 +184,7 @@ Execution order: **A → B → D (as capacity) → C → E**
 | [NEXT_PLAN.md](./NEXT_PLAN.md) | Deferred / phase-2 |
 | [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) | Two-device sync checklist |
 | [PWA_QA.md](./PWA_QA.md) | Offline QA: Scenario A (local-first) + B (SW shell); install → Phase D |
+| [SPLASH_QA.md](./SPLASH_QA.md) | Manual first-sync splash scenarios and pass table |
 | `scripts/verify-task-images.mjs` | Automated task CRUD + blob DB insert verify |
 | `scripts/verify-offline-client-sim.mjs` | Offline pending blob → online flush sim |
 | `scripts/verify-phase-a.mjs` | BroadcastChannel, fingerprint, first-sync gate |
