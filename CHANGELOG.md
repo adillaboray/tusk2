@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Living docs now match 0.1.2 TaskSheet width/wrap, shipped sync-on-focus, recorded two-device / Scenario A QA, and Phase D gaps for offline fonts plus the service-worker update prompt.
 - [SPLASH_QA.md](docs/planning/SPLASH_QA.md): manual first-sync splash scenarios and pass table.
+- `docs/ops/PRODUCTION-DEPLOY.md`: repeat production deploy runbook (backup, tag checkout, rebuild, smoke, rollback). Production is on **v0.1.2** as of 2026-12-25.
 
 ## 0.1.3 - 2026-12-27
 

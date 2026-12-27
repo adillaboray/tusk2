@@ -2,7 +2,7 @@
 
 **Purpose:** Track progress deploying Tusk2 to a new VPS with DevOps-style practice.  
 **Stack:** `docker-compose.yml` — Bun API + nginx SPA, volumes `tusk2-sqlite` / `tusk2-blobs`.  
-**Related:** [security design](../designs/security.md) · [tusk2-docker-ops skill](../../.cursor/skills/tusk2-docker-ops/SKILL.md) · `.env.example`
+**Related:** [PRODUCTION-DEPLOY.md](./PRODUCTION-DEPLOY.md) (repeat deploy / update) · [security design](../designs/security.md) · [tusk2-docker-ops skill](../../.cursor/skills/tusk2-docker-ops/SKILL.md) · `.env.example`
 
 ---
 
@@ -22,7 +22,7 @@
 | `api` hostname | `tusk2-api.adillaboray.my.id` |
 | Apex (Netlify, unchanged) | `adillaboray.my.id` |
 | Deploy path on server | `/opt/tusk2` |
-| Release tag / commit | `main` (prod live 2026-12-16; register OK setelah `VITE_API_URL` rebuild) |
+| Release tag / commit | **v0.1.2** (`7e18e66`, prod 2026-12-25). Repeat deploys: [PRODUCTION-DEPLOY.md](./PRODUCTION-DEPLOY.md) |
 | Prod URLs | App `https://tusk2.adillaboray.my.id` · API `https://tusk2-api.adillaboray.my.id` |
 | VPS access | Alibaba Workbench → Ubuntu **22.04.5** LTS |
 
@@ -37,11 +37,11 @@
 | 1b | OS hardening (SSH, UFW, users) | 🟡 | 2026-12-16 | Bootstrap selesai; ops via root Workbench |
 | 2 | DNS records | ✅ | 2026-12-16 | Netlify A `tusk2` + `tusk2-api` → 8.215.51.50; dig OK |
 | 3 | Docker on server | ✅ | 2026-12-16 | Bootstrap + `docker compose` OK |
-| 4 | App deploy (clone, `.env`, compose) | ✅ | 2026-12-16 | curl lokal + HTTPS OK |
+| 4 | App deploy (clone, `.env`, compose) | ✅ | 2026-12-25 | v0.1.2 live; health + footer 0.1.2 |
 | 5 | TLS reverse proxy (Caddy/nginx) | ✅ | 2026-12-16 | Let's Encrypt kedua host; Caddy restart pasca-SG |
 | 6 | Smoke & verification | ✅ | 2026-12-16 | smoke + verify scripts PASS; PWA Scenario A manual PASS (signed-in + signed-out) |
-| 7 | First use & day-2 ops | 🟡 | 2026-12-16 | Akun prod terdaftar; sync/gambar belum dicatat |
-| 8 | Backups | ⬜ | | |
+| 7 | First use & day-2 ops | 🟡 | 2026-12-25 | Update runbook: [PRODUCTION-DEPLOY.md](./PRODUCTION-DEPLOY.md); sync/gambar multi-device belum dicatat ulang |
+| 8 | Backups | 🟡 | 2026-12-25 | One-off tarball during 0.1.2 deploy; cron + off-server copy still open |
 | 9 | Monitoring & alerts | ⬜ | | |
 | 10 | Security sign-off | ⬜ | | |
 | 11 | CI/CD (optional) | ⬜ | | |
@@ -153,16 +153,16 @@
 - [x] Open SPA; **register** sole account (password ≥12 chars) — `https://tusk2.adillaboray.my.id` 2026-12-16
 - [ ] Login from second device/browser; sync sanity check
 - [ ] Upload task image; confirm blob + UI
-- [ ] Document update procedure: `git fetch`, checkout tag, `docker compose --env-file .env up -d --build`
-- [ ] Document log tail: `docker compose logs -f api`
+- [x] Document update procedure: [PRODUCTION-DEPLOY.md](./PRODUCTION-DEPLOY.md) (`git fetch --tags`, checkout tag, backup, `up -d --build`)
+- [x] Document log tail: `docker compose logs -f api`
 - [ ] `restart: unless-stopped` on services (compose override) if desired
 
 ---
 
 ## Phase 8 — Backups
 
-- [ ] Identify volume names: `docker volume ls` (`*_tusk2-sqlite`, `*_tusk2-blobs`)
-- [ ] Script/cron: tarball SQLite volume + blobs volume
+- [x] Identify volume names: `docker volume ls` (`tusk2_tusk2-sqlite`, `tusk2_tusk2-blobs`) — confirmed 2026-12-25
+- [ ] Script/cron: tarball SQLite volume + blobs volume (manual one-off used 2026-12-25; see [PRODUCTION-DEPLOY.md](./PRODUCTION-DEPLOY.md) §B)
 - [ ] Retention policy (e.g. 14 daily)
 - [ ] **Off-server copy** (S3, another host, restic)
 - [ ] **Restore drill** documented (stop API → restore volumes → start)

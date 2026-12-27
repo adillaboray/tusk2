@@ -15,6 +15,9 @@ Index of checked-in design / planning artifacts for Elephant–Goldfish workflow
 | [../planning/NEXT_PLAN.md](../planning/NEXT_PLAN.md) | Phase-2 BE/FE backlog (A→B→D→C→E); Phase D includes WebP worker, PRPL, offline fonts, SW update prompt | Living |
 | [../planning/ACCEPTANCE_SYNC.md](../planning/ACCEPTANCE_SYNC.md) | Two-browser sync acceptance (+ automated verify refs); production two-device pass 2026-12-17 | Living |
 | [../planning/PWA_QA.md](../planning/PWA_QA.md) | Offline QA Scenario A/B; Scenario A prod PASS 2026-12-16; install/fonts/update prompt → NEXT_PLAN Phase D | Living |
+| [../planning/SPLASH_QA.md](../planning/SPLASH_QA.md) | Manual first-sync splash scenarios and pass table | Living |
+| [../ops/PRODUCTION-DEPLOY.md](../ops/PRODUCTION-DEPLOY.md) | Repeat production deploy / update runbook | Living — prod **v0.1.2** |
+| [../ops/PRODUCTION-DEPLOY-CHECKLIST.md](../ops/PRODUCTION-DEPLOY-CHECKLIST.md) | First-time VPS deploy checklist | Living |
 | `../../scripts/verify-task-images.mjs` | Automated task CRUD + blob DB verify | Living |
 | `../../scripts/verify-offline-client-sim.mjs` | Offline pending blob → flush sim | Living |
 | `../../scripts/smoke-compose.sh` | Compose smoke (incl. blobs + CORS) | Living |

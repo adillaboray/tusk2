@@ -27,6 +27,8 @@ Local-first, offline-capable task manager (PWA) — solo multi-device sync (topo
 | Security | [docs/designs/security.md](docs/designs/security.md) |
 | UI / UX | [docs/designs/ui.md](docs/designs/ui.md) |
 | Design sitemap | [docs/designs/SITEMAP.md](docs/designs/SITEMAP.md) |
+| Production deploy (repeat) | [docs/ops/PRODUCTION-DEPLOY.md](docs/ops/PRODUCTION-DEPLOY.md) |
+| Production first VPS | [docs/ops/PRODUCTION-DEPLOY-CHECKLIST.md](docs/ops/PRODUCTION-DEPLOY-CHECKLIST.md) |
 | Spec Kit | [docs/speckit/README.md](docs/speckit/README.md) |
 
 ## Quick start (local)
