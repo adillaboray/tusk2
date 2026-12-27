@@ -90,16 +90,26 @@ Automated by `scripts/verify-sync-matrix.mjs`. Production two-device pass record
 | C6 | Save on the phone and lock it before the chip leaves `pending` | After the phone is opened again, the hub has the edit and the desktop can pull it |
 | C2 | Both screens stay in the foreground the whole time | **Still open** (Phase C). The desktop does not pull until it blurs, reloads, or you press Sync now |
 
-On both devices `globalThis.__TUSK2_SYNC__` must be `tusk2-sync-focus-4` before judging a production deploy. A tab left open across the deploy is still running the previous bundle.
+On both devices `globalThis.__TUSK2_SYNC__` must match the deployed `SYNC_WIRE` (`tusk2-sync-phase-a-1` after the Phase A web build) before judging a production deploy. A tab left open across the deploy is still running the previous bundle.
 
-## Same-browser two tabs (known MVP limit)
+## Same-browser two tabs
 
-Creating a task in **tab A** does **not** auto-update **tab B** until Sync now / reload. That is expected today (separate in-memory stores).  
-Sync-on-focus shipped in 0.1.1: returning to a hidden window pulls. Two tabs that both stay visible still need BroadcastChannel.  
-Target fix: [NEXT_PLAN.md](./NEXT_PLAN.md) — multi-tab BroadcastChannel; extend this checklist when shipped.
+Shipped 2026-12-27. Tab A create/edit/delete posts `BroadcastChannel("tusk2")` `{ type: "store-changed" }`. Tab B rehydrates Automerge from IndexedDB and the list updates without Sync now. A quiet pull or peer change may toast “Task updated”; the row must already show the new data.
+
+| Check | Pass when |
+|-------|-----------|
+| Tab A creates a task | Tab B list shows it without Sync now (same profile, same origin) |
+| Tab A edits or deletes | Tab B reflects after the broadcast |
+| Quiet pull / peer change | List updates first; toast or one-row highlight is extra |
+
+A window that stays focused beside another device still does not pull (C2 / Phase C).
+
+## First-sync splash
+
+Manual scenarios and pass table: [SPLASH_QA.md](./SPLASH_QA.md). The splash runs only on a signed-in, online, virgin browser. A persisted Automerge doc skips it, including an empty account after the first persist.
 
 ## Out of scope here
 
 - WebSocket / Automerge sync-protocol (see [NEXT_PLAN.md](./NEXT_PLAN.md))
-- Multi-tab live updates without Sync now (NEXT_PLAN)
+- Live pull while a window stays focused (NEXT_PLAN Phase C)
 - Topology C multi-user

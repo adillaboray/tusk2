@@ -1,8 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { RiAddLine } from "@remixicon/react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { StoredUser } from "../lib/auth-store";
+import { isFirstSyncBlocking, subscribeFirstSyncGate } from "../lib/first-sync-gate";
 import { requestNewTask } from "../lib/task-create";
 import { AuthMenu } from "./auth-menu";
 import { SyncChip } from "./sync-chip";
@@ -29,6 +31,13 @@ export function AppHeader({ user }: AppHeaderProps) {
   const showNewTask = pathname === "/";
   const tasksActive = pathname === "/";
   const organizeActive = pathname === "/organize";
+  const [createBlocked, setCreateBlocked] = useState(isFirstSyncBlocking);
+
+  useEffect(() => {
+    return subscribeFirstSyncGate(() => {
+      setCreateBlocked(isFirstSyncBlocking());
+    });
+  }, []);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-card/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
@@ -69,6 +78,7 @@ export function AppHeader({ user }: AppHeaderProps) {
                       size="icon"
                       className="size-11 sm:hidden"
                       aria-label="New task"
+                      disabled={createBlocked}
                       onClick={() => requestNewTask()}
                     />
                   }
@@ -80,6 +90,7 @@ export function AppHeader({ user }: AppHeaderProps) {
               <Button
                 type="button"
                 className="hidden min-h-11 sm:inline-flex"
+                disabled={createBlocked}
                 onClick={() => requestNewTask()}
               >
                 <RiAddLine data-icon="inline-start" aria-hidden />

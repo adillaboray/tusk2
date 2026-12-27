@@ -32,6 +32,7 @@ export type TaskDataTableProps = {
   tags: TagOption[];
   loading: boolean;
   emptyKind: "empty" | "no-results" | null;
+  highlightedIds?: string[];
   sortBy: SortBy;
   sortDir: SortDir;
   onSortChange: (sortBy: SortBy, sortDir: SortDir) => void;
@@ -145,6 +146,7 @@ export function TaskDataTable({
   tags,
   loading,
   emptyKind,
+  highlightedIds = [],
   sortBy,
   sortDir,
   onSortChange,
@@ -211,7 +213,11 @@ export function TaskDataTable({
                   key={task.id}
                   role="listitem"
                   tabIndex={0}
-                  className="cursor-pointer rounded-lg border border-border bg-background p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className={
+                    highlightedIds.includes(task.id)
+                      ? "cursor-pointer rounded-lg border border-border bg-muted p-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      : "cursor-pointer rounded-lg border border-border bg-background p-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  }
                   onClick={() => onOpenDetail(task)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
@@ -308,7 +314,11 @@ export function TaskDataTable({
                   {rows.map((task) => (
                     <TableRow
                       key={task.id}
-                      className="cursor-pointer"
+                      className={
+                        highlightedIds.includes(task.id)
+                          ? "cursor-pointer bg-muted transition-colors"
+                          : "cursor-pointer transition-colors"
+                      }
                       onClick={() => onOpenDetail(task)}
                       tabIndex={0}
                       onKeyDown={(e) => {

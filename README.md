@@ -2,7 +2,7 @@
 
 Local-first, offline-capable task manager (PWA) — solo multi-device sync (topology B) with single-user accounts.
 
-**MVP status (0.1.2):** foundation + sync/media + tasks/org UI shipped. Blob upload + first-sync Automerge path verified (2026-12-11). Ops/QA logs and phase-2 work live in [PROGRESS](docs/planning/PROGRESS.md) / [NEXT_PLAN](docs/planning/NEXT_PLAN.md).  
+**MVP status (0.1.3):** foundation + sync/media + tasks/org UI shipped. Same-browser tabs refresh after a local write; a virgin signed-in device shows a first-sync splash. Blob upload + first-sync Automerge path verified (2026-12-11). Ops/QA logs and phase-2 work live in [PROGRESS](docs/planning/PROGRESS.md) / [NEXT_PLAN](docs/planning/NEXT_PLAN.md).  
 **Release notes:** [CHANGELOG.md](CHANGELOG.md)
 
 ## Stack
@@ -27,6 +27,8 @@ Local-first, offline-capable task manager (PWA) — solo multi-device sync (topo
 | Security | [docs/designs/security.md](docs/designs/security.md) |
 | UI / UX | [docs/designs/ui.md](docs/designs/ui.md) |
 | Design sitemap | [docs/designs/SITEMAP.md](docs/designs/SITEMAP.md) |
+| Production deploy (repeat) | [docs/ops/PRODUCTION-DEPLOY.md](docs/ops/PRODUCTION-DEPLOY.md) |
+| Production first VPS | [docs/ops/PRODUCTION-DEPLOY-CHECKLIST.md](docs/ops/PRODUCTION-DEPLOY-CHECKLIST.md) |
 | Spec Kit | [docs/speckit/README.md](docs/speckit/README.md) |
 
 ## Quick start (local)

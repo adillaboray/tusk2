@@ -18,7 +18,9 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { trpc } from "../lib/api";
 import { clearSession, loadSession, saveSession, type StoredUser } from "../lib/auth-store";
-import { syncNow } from "../lib/crdt-store";
+import { getSyncStatus, syncNow } from "../lib/crdt-store";
+import { maybeStartFirstSyncGate } from "../lib/first-sync";
+import { dismissFirstSyncGate, isFirstSyncBlocking } from "../lib/first-sync-gate";
 
 type DeviceRow = {
   id: string;
@@ -71,7 +73,11 @@ export function AuthPage() {
           : await trpc.auth.register.mutate({ email, password, deviceName });
       await saveSession(result);
       toast.success(mode === "login" ? "Signed in" : "Account created");
+      await maybeStartFirstSyncGate();
       await syncNow();
+      if (isFirstSyncBlocking() && getSyncStatus() !== "pending") {
+        dismissFirstSyncGate();
+      }
       await navigate({ to: "/" });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Auth failed");

@@ -2,7 +2,7 @@
 
 **Elephant design doc**  
 **Status:** Living — MVP product paths shipped; see [PROGRESS.md](../planning/PROGRESS.md)  
-**Topology:** B (solo, multi-device) · **Auth:** single-user account · **App version:** 0.1.2
+**Topology:** B (solo, multi-device) · **Auth:** single-user account · **App version:** 0.1.3
 
 Related: [PRD](../planning/PRD.md) · [Security](./security.md) · [UI](./ui.md) · [Grill](../planning/GRILL_SUMMARY.md) · [NEXT_PLAN](../planning/NEXT_PLAN.md) · [SITEMAP](./SITEMAP.md)
 
@@ -107,9 +107,9 @@ docs/
 - **First sync:** if no `sync_docs` row, persist client bytes as-is. Do **not** `Automerge.merge` with a virgin `Automerge.from({tasks:{},…})` — independent empty roots can drop client tasks (~50% flake). Shared-history merge after that is reliable.
 - UI status: `synced` | `pending` | `error` | `offline` (shell SyncChip).
 - **Client modules:** **DocStore** (`doc-store.ts`) owns Automerge + local projections + status bus; **SyncEngine** (`sync-engine.ts`) owns hub I/O via injected ports (token, blob flush, pushPull, notifyError). `crdt-store.ts` is a thin re-export façade for UI imports. See [GLOSSARY.md](../GLOSSARY.md).
-- **Client triggers:** app boot sync when signed in; `window` `online` → `syncNow`; manual **Sync now**; local mutate → `schedule()`. `visibilitychange` to visible and `pageshow` queue a quiet pull. `visibilitychange` to hidden and `pagehide` flush when status is `pending` or `error`. A window that stays focused does not pull (NEXT_PLAN Phase C). `syncNow` order: `flushPendingBlobUploads()` → `pushPull` → merge/reproject.
+- **Client triggers:** app boot sync when signed in; `window` `online` → `syncNow`; manual **Sync now**; local mutate → `schedule()`; peer `BroadcastChannel` store-changed → rehydrate. `visibilitychange` to visible and `pageshow` queue a quiet pull. `visibilitychange` to hidden and `pagehide` flush when status is `pending` or `error`. A window that stays focused does not pull (NEXT_PLAN Phase C). `syncNow` order: `flushPendingBlobUploads()` → `pushPull` → merge/reproject.
 - **Merge:** shared change history always merges (deletes included). Independent Automerge roots are not merged; the richer doc is kept, and a tie keeps the hub. `BEGIN IMMEDIATE` wraps read-merge-save.
-- **Multi-tab (same browser):** each tab holds its own in-memory Automerge + `subscribeStore`; other tabs do **not** auto-refresh until Sync now / reload. Live cross-tab updates = NEXT_PLAN **Phase A** BroadcastChannel.
+- **Multi-tab (same browser):** each tab holds its own in-memory Automerge. After persist, `BroadcastChannel("tusk2")` posts `{ type: "store-changed" }`; peers reload Automerge from IndexedDB, reproject, and `emit()`. A window that stays focused still does not pull from the hub (Phase C).
 
 ## 8. Datatable query contract
 
@@ -199,7 +199,7 @@ Phased backlog (do not pull into MVP casually):
 
 | Phase | Focus |
 |-------|--------|
-| **A** FE | BroadcastChannel, first-sync splash, and soft toast still open. Sync-on-focus shipped. TaskSheet Option A width + description URL wrap shipped (0.1.2) |
+| **A** FE | BroadcastChannel, first-sync splash, and soft toast shipped. Sync-on-focus shipped. TaskSheet Option A width + description URL wrap shipped (0.1.2) |
 | **B** BE (+ FE auth UI) | Rate limits, CSP/headers, password change, per-device revoke |
 | **C** BE+FE | Incremental/WS sync, tombstone GC, optional client OPFS SQLite |
 | **D** FE | Migrate `@tusk2/ui` → shell UI; TanStack Table adopt-or-drop; PWA install; offline font precache; SW update prompt; adapted PRPL; client WebP worker (Organize CRUD shipped) |

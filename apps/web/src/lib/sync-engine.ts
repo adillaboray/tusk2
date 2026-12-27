@@ -6,6 +6,8 @@ import {
   setSyncRequestHandler,
   setSyncStatus,
 } from "./doc-store";
+import { listDocTasks } from "./doc-store";
+import { notifyIfListChanged } from "./store-freshness";
 import { bindSyncLifecycle } from "./sync-lifecycle";
 
 export type SyncEnginePorts = {
@@ -46,7 +48,8 @@ export function schedule() {
   void syncNow();
 }
 
-export async function syncNow() {
+export async function syncNow(opts?: { quiet?: boolean }) {
+  const quiet = opts?.quiet !== false;
   if (!ports) {
     setSyncStatus("offline");
     return;
@@ -70,6 +73,7 @@ export async function syncNow() {
     }
     setSyncStatus("pending");
     try {
+      const before = quiet ? listDocTasks() : [];
       await p.flushBlobs();
       await ensureDocIncludesLocalTasks();
       const messageBase64 = bytesToBase64(exportDocBytes());
@@ -78,6 +82,7 @@ export async function syncNow() {
         await importMergedRemote(base64ToBytes(res.messageBase64));
       }
       setSyncStatus("synced");
+      if (quiet) await notifyIfListChanged(before);
     } catch (err) {
       console.warn("sync failed", err);
       setSyncStatus("error");

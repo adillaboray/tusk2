@@ -1,9 +1,9 @@
 # Progress & Spec Compliance — Tusk2 MVP
 
-**Updated:** 2026-12-24 (release 0.1.2: TaskSheet Option A width + description URL wrap)  
-**Topology:** B · **Auth:** single-user account · **Version:** 0.1.2 ([CHANGELOG.md](../../CHANGELOG.md))  
+**Updated:** 2026-12-27 (Phase A: BroadcastChannel, first-sync splash, soft toast)  
+**Topology:** B · **Auth:** single-user account · **Version:** 0.1.3 ([CHANGELOG.md](../../CHANGELOG.md))  
 **Runtime:** Docker Compose dev validated (`./scripts/smoke-compose.sh` PASS; includes blob PUT/GET + CORS `x-file-name`)  
-**Production:** `https://tusk2.adillaboray.my.id` + `https://tusk2-api.adillaboray.my.id` (Alibaba ECS, Caddy, Netlify DNS for subdomains) — [PRODUCTION-DEPLOY-CHECKLIST.md](../ops/PRODUCTION-DEPLOY-CHECKLIST.md)
+**Production:** `https://tusk2.adillaboray.my.id` + `https://tusk2-api.adillaboray.my.id` (Alibaba ECS, Caddy, Netlify DNS) — live **0.1.2** (2026-12-25). First VPS: [PRODUCTION-DEPLOY-CHECKLIST.md](../ops/PRODUCTION-DEPLOY-CHECKLIST.md)
 
 This document is the living bridge between PRD/spec and the codebase. Prefer updating this when shipping features.  
 **Deferred / phase-2:** [NEXT_PLAN.md](./NEXT_PLAN.md)
@@ -42,8 +42,10 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | Sync acceptance checklist | **Done** (manual two-browser — [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md); automated image path covered) |
 | PWA offline QA notes | **Done** for Scenario A ([PWA_QA.md](./PWA_QA.md); prod PASS 2026-12-16). Scenario B optional still open. Install / fonts / update prompt → NEXT_PLAN Phase D |
 | Docker Compose (dev) + smoke | Done |
-| Multi-tab live list (BroadcastChannel) | **Deferred** → NEXT_PLAN Phase A |
-| Sync-on-focus / quiet pull | **Shipped** (visibility + pageshow pull, pagehide flush). Side-by-side while focused and BroadcastChannel still open |
+| Multi-tab live list (BroadcastChannel) | **Done** (2026-12-27; peer tabs rehydrate from IndexedDB) |
+| First-sync splash | **Done** (2026-12-27; virgin signed-in online device only). Manual QA: [SPLASH_QA.md](./SPLASH_QA.md) |
+| Soft toast after quiet pull / peer change | **Done** (2026-12-27; list updates first; optional row highlight) |
+| Sync-on-focus / quiet pull | **Shipped** (visibility + pageshow pull, pagehide flush). Side-by-side while focused remains Phase C |
 | Auth hardening (rate limits, CSP, password change) | **Deferred** → NEXT_PLAN Phase B |
 | Client SQLite/OPFS | **Deferred** → NEXT_PLAN Phase C |
 | WS / Automerge sync-protocol | **Deferred** → NEXT_PLAN Phase C |
@@ -114,7 +116,7 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | Client wa-sqlite / OPFS SQLite | IndexedDB projections | Deferred — [NEXT_PLAN.md](./NEXT_PLAN.md) |
 | Nested `filters` object in list query | Flat scalars | OpenAPI GET compatibility |
 | Automerge sync protocol / WS | HTTP base64 full-doc merge; **first sync = adopt client** (never merge virgin `from()` empty) | Deferred WS — NEXT_PLAN |
-| Live multi-tab table updates | Boot + `online` + Sync now + sync-on-focus. No cross-tab broadcast. No pull while the window stays focused | BroadcastChannel still Phase A; focused live pull is Phase C |
+| Live multi-tab table updates | Boot + `online` + Sync now + sync-on-focus + BroadcastChannel peer rehydrate. No pull while the window stays focused | Focused live pull is Phase C |
 | HttpOnly refresh cookie | Access+refresh in IndexedDB | Simpler SPA; XSS remains critical (CSP next) |
 | Hono vs Bun.serve | **Hono** on Bun | Locked |
 
@@ -143,6 +145,7 @@ This document is the living bridge between PRD/spec and the codebase. Prefer upd
 | `scripts/verify-task-images.mjs` | **Done** — create/update/delete + offline-sim blob flush |
 | `scripts/verify-offline-client-sim.mjs` | **Done** — pending queue → reconnect flush → sync |
 | `scripts/verify-sync-matrix.mjs` | **Done** — D1–D13 merge/delete/race + C2/C3/C6/C7 focus lifecycle |
+| `scripts/verify-phase-a.mjs` | **Done** — BroadcastChannel peer message, list fingerprint, first-sync gate timeout |
 | `docker-compose.yml` prod-like images | **Deployed** 2026-12-16 (`tusk2*.adillaboray.my.id`); prod `smoke-compose.sh` optional |
 | API `GET /` docs index | **Done** |
 
@@ -163,7 +166,7 @@ Execution order: **A → B → D (as capacity) → C → E**
 
 | Phase | Focus |
 |-------|--------|
-| **A** FE | BroadcastChannel still open. Sync-on-focus + pagehide flush shipped. TaskSheet Option A width shipped (full &lt; `md`, 50vw `md+`); long description URLs wrap |
+| **A** FE | BroadcastChannel, first-sync splash, and soft toast shipped 2026-12-27. Sync-on-focus + pagehide flush shipped. TaskSheet Option A width shipped (full &lt; `md`, 50vw `md+`); long description URLs wrap |
 | **B** BE (+ FE auth) | Rate limits, CSP/headers, password change, per-device revoke |
 | **C** BE+FE | Incremental/WS sync, tombstone GC, optional OPFS SQLite |
 | **D** FE | Migrate `@tusk2/ui` → shell UI; TanStack; PWA install; offline font precache; SW update prompt; adapted PRPL; client WebP worker (Organize CRUD shipped) |
@@ -181,8 +184,10 @@ Execution order: **A → B → D (as capacity) → C → E**
 | [NEXT_PLAN.md](./NEXT_PLAN.md) | Deferred / phase-2 |
 | [ACCEPTANCE_SYNC.md](./ACCEPTANCE_SYNC.md) | Two-device sync checklist |
 | [PWA_QA.md](./PWA_QA.md) | Offline QA: Scenario A (local-first) + B (SW shell); install → Phase D |
+| [SPLASH_QA.md](./SPLASH_QA.md) | Manual first-sync splash scenarios and pass table |
 | `scripts/verify-task-images.mjs` | Automated task CRUD + blob DB insert verify |
 | `scripts/verify-offline-client-sim.mjs` | Offline pending blob → online flush sim |
+| `scripts/verify-phase-a.mjs` | BroadcastChannel, fingerprint, first-sync gate |
 | graphify skill + rule | **Done** (`.agents/skills/graphify`, `.cursor/rules/graphify.mdc`; fresh `graphify-out/` 2026-12-11) |
 | git / release / architecture skills | **Done** (`.agents/skills/{git-workflow-and-versioning,release-skills,improve-codebase-architecture}` + matching `.cursor/rules/*.mdc`; catalogued in SKILLS.md) |
 | [architecture.md](../designs/architecture.md) | Technical design |

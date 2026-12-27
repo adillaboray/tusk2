@@ -1,8 +1,9 @@
 import * as Automerge from "@automerge/automerge";
 import type { AttachmentMeta, TaskProjection, TaskStatus, TaskUpsert } from "@tusk2/shared";
-import { resolveDoc } from "@tusk2/shared/doc-merge";
+import { isVirginDoc, liveTaskCount, resolveDoc } from "@tusk2/shared/doc-merge";
 import { get, set } from "idb-keyval";
 import { removePendingBlob } from "./blobs";
+import { publishStoreChanged } from "./store-broadcast";
 import { applyTaskUpsert, rehydrateMissingTasks } from "./task-doc";
 import {
   deleteLocalCategory,
@@ -81,6 +82,30 @@ export function setSyncStatus(next: SyncStatus) {
 
 async function persistDoc() {
   await set(DOC_KEY, Automerge.save(doc));
+  publishStoreChanged();
+}
+
+/** True when this browser has never persisted an Automerge doc. */
+export async function hasPersistedDoc() {
+  return (await get<Uint8Array>(DOC_KEY)) != null;
+}
+
+/** True when this browser has no Automerge history and no live tasks to adopt-client. */
+export function isLocalStoreVirgin() {
+  return isVirginDoc(doc) && liveTaskCount(doc) === 0;
+}
+
+/**
+ * Reload Automerge from IndexedDB after another tab wrote.
+ * Does not persist or broadcast — the peer already saved the bytes.
+ */
+export async function rehydrateFromPeer() {
+  const saved = await get<Uint8Array>(DOC_KEY);
+  if (saved) {
+    doc = Automerge.load<DocShape>(saved);
+  }
+  await projectAll();
+  emit();
 }
 
 /** Copy projection-only tasks back into Automerge before push.
@@ -96,6 +121,27 @@ export async function ensureDocIncludesLocalTasks() {
   if (next === doc) return;
   doc = next;
   await persistDoc();
+}
+
+/** Live tasks from this tab's in-memory Automerge doc (not shared IndexedDB). */
+export function listDocTasks(): TaskProjection[] {
+  const items: TaskProjection[] = [];
+  for (const [id, task] of Object.entries(doc.tasks)) {
+    if (task.deleted) continue;
+    items.push({
+      id,
+      title: task.title,
+      description: task.description,
+      status: task.status,
+      progress: task.progress,
+      categoryId: task.categoryId,
+      tagIds: [...task.tagIds],
+      attachments: [...task.attachments],
+      createdAt: task.createdAt,
+      updatedAt: task.updatedAt,
+    });
+  }
+  return items;
 }
 
 async function projectAll() {
@@ -148,7 +194,7 @@ export function exportDocBytes(): Uint8Array {
 }
 
 /** Marker kept in the production bundle so a deploy can be verified. */
-export const SYNC_WIRE = "tusk2-sync-focus-4";
+export const SYNC_WIRE = "tusk2-sync-phase-a-1";
 
 /** Merge remote hub doc, persist, reproject — SyncEngine only. */
 export async function importMergedRemote(remoteBytes: Uint8Array) {
